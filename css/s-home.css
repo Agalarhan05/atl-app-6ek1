@@ -1,0 +1,114 @@
+/* «Сегодня» и общие блоки дня */
+
+/* лента загруженности */
+.rb{position:relative}
+.rb-cap{margin-bottom:14px}
+.rb-t{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.rb-s{font-size:13px;color:var(--mute);margin-top:2px}
+.rb-bars{display:flex;align-items:flex-end;gap:3px;height:64px;touch-action:none;cursor:ew-resize}
+.rb-b{flex:1;min-width:0;background:rgba(244,240,234,.3);transform-origin:50% 100%;transform:scaleY(0);
+  transition:transform 760ms var(--e-out),opacity var(--t-fast);border-radius:1px 1px 0 0}
+.rb.is-in .rb-b{transform:scaleY(1)}
+.rb-b.is-past{background:var(--s3)}
+.rb-b.is-now{background:var(--y)}
+.rb-b.is-best{background:rgba(244,240,234,.3);box-shadow:0 5px 0 -3px var(--y)}
+.rb-bars.is-scrub .rb-b{opacity:.35}
+.rb-bars.is-scrub .rb-b.is-pick{opacity:1;background:var(--fg)}
+.rb-axis{display:flex;gap:3px;margin-top:8px;font-size:11px;font-weight:600;color:var(--faint);font-variant-numeric:tabular-nums}
+.rb-axis span{flex:1;min-width:0;white-space:nowrap;overflow:visible}
+
+/* неделя: чей день */
+.wk{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:22px}
+.wk-d{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 9px;position:relative}
+.wk-w{font-size:11px;font-weight:600;color:var(--faint)}
+.wk-n{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.wk-o{font-size:11px;font-weight:700;color:var(--mute)}
+.wk-d.is-other .wk-n,.wk-d.is-other .wk-o{color:var(--faint)}
+.wk-d.is-mine .wk-o{color:var(--fg)}
+.wk-d.is-today::after{content:"";position:absolute;left:25%;right:25%;top:-1px;height:2px;background:var(--y)}
+
+/* карта абонемента */
+.mcard{display:flex;flex-direction:column;width:100%;padding:18px 18px 16px;background:var(--y);color:var(--on-y);text-align:left;
+  transition:transform var(--t-tap) var(--e-out)}
+.mcard.is-pressed{transform:scale(.985)}
+.mcard-top,.mcard-bot{display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:700}
+.mcard-top{padding-right:20px}
+.mcard-num{display:flex;align-items:flex-end;gap:10px;margin:26px 0 14px}
+.mcard-num b{font-size:72px;line-height:.86;font-weight:800;letter-spacing:-.045em}
+.mcard-num>span{font-size:14px;font-weight:700;line-height:1.15;padding-bottom:3px}
+.mcard .meter{height:3px;margin-bottom:12px}
+.mcard.is-compact{padding:14px 16px 13px}
+.mcard.is-compact .mcard-num{margin:14px 0 12px}
+.mcard.is-compact .mcard-num b{font-size:52px}
+.mcard.is-frozen{background:var(--bone)}
+
+/* ритм недели */
+.rh{display:block;width:100%;text-align:left}
+.rh-days{display:flex;gap:6px}
+.rh-d{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px}
+.rh-d i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;max-height:44px;background:var(--s1);color:var(--on-y);border-radius:var(--r)}
+.rh-d i svg{width:20px;height:20px;stroke-width:2.2}
+.rh-d.is-on i{background:var(--y)}
+.rh-d.is-today:not(.is-on) i{box-shadow:inset 0 0 0 1.5px var(--line2)}
+.rh-d em{font-style:normal;font-size:11px;font-weight:600;color:var(--faint)}
+.rh-d.is-today em{color:var(--fg)}
+.rh-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:14px;font-weight:600}
+.rh-msg{color:var(--fg)}
+.rh-streak{display:flex;align-items:center;gap:5px;color:var(--mute);white-space:nowrap}
+.rh-streak svg{width:16px;height:16px;color:var(--y)}
+
+/* быстрые действия — одна полоса, разделённая линиями */
+.acts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.act{display:flex;flex-direction:column;align-items:center;gap:9px;padding:16px 4px 14px;font-size:12px;font-weight:700;color:var(--fg);
+  border-left:1px solid var(--line);transition:background-color var(--t-base)}
+.act:first-child{border-left:0}
+.act svg{width:24px;height:24px}
+.act.is-pressed{background:var(--s1);transition-duration:0s}
+
+/* запись */
+.bk-time{font-size:22px;min-width:64px}
+.home .rows{margin-top:26px}
+
+/* новости клуба */
+.nw-list{display:flex;gap:12px;overflow-x:auto;margin:0 calc(var(--pad) * -1);padding:0 var(--pad);scrollbar-width:none;scroll-snap-type:x mandatory}
+.nw-list::-webkit-scrollbar{display:none}
+.nw-i{flex:none;width:232px;text-align:left;scroll-snap-align:start;scroll-margin-left:var(--pad)}
+.nw-ph{aspect-ratio:4/3;margin-bottom:10px}
+.nw-blank{background:var(--s1)}
+.nw-t{display:block;font-size:15px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.nw-d{display:block;font-size:12px;color:var(--mute);margin-top:4px;font-weight:600}
+.nw-i.is-pressed{opacity:.7}
+
+.h-date{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.st-row{display:flex;align-items:center;gap:9px;width:100%;margin-bottom:18px;font-size:15px;font-weight:700}
+.st-row .st-c{margin-left:auto;color:var(--mute);font-weight:600;font-size:13px}
+.st-row svg{width:18px;height:18px;color:var(--faint)}
+
+/* A */
+.hA-top{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:18px}
+.hA-top .ibtn{margin-right:-10px}
+
+/* B */
+.hB-top{display:flex;justify-content:space-between;align-items:center}
+.hB-club{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--mute);height:44px}
+.hB-club svg{width:16px;height:16px}
+.hB-poster{margin-top:26px;font-size:54px}
+.hB-poster span{display:block}
+.hB-rb{margin-top:34px}
+.hB-m{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;width:100%;padding:20px var(--pad) 0;margin-top:26px;text-align:left;border-top:1px solid var(--line)}
+.hB-m-n{font-size:44px;line-height:1}
+.hB-m-t{display:flex;flex-direction:column;font-size:13px;color:var(--mute);font-weight:600}
+.hB-m-t b{color:var(--fg);font-size:15px;font-weight:700}
+.hB-m .meter{grid-column:1/-1;margin-top:16px}
+
+/* C */
+.hC-hero{position:relative;height:min(52vh,460px);min-height:340px}
+.hC-ph{position:absolute;inset:0}
+.hC-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 10px) 10px 0 var(--pad)}
+.hC-logo{height:15px;width:auto}
+.hC-txt{position:absolute;left:var(--pad);right:var(--pad);bottom:22px}
+.hC-club{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700;margin-bottom:10px;color:var(--fg)}
+.hC-club svg{width:16px;height:16px}
+.hC-txt .t-poster span{display:block}
+.hC-rb{margin-top:22px}
+.hC-card{margin-top:26px}

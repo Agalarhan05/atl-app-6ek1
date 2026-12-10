@@ -27,11 +27,11 @@
  * INCLUDED: { bonuses: {cocktails, guestVisits, freeze}, byClub: { <clubId>: {
  *   inMembership: [{name, side: 'men' | 'women' | 'both'}], paidExtra: [{name, side, priceNote}] } } }
  * TRAINERS[]: { id, name, clubId, hallId, side, role, experience, titles, specializations: string[], education,
- *   photo: src | null, price: null }   // цен на персональные тренировки в источнике по тренерам нет
+ *   photo: src | null, photoW, photoH, about: string | null, price: null }   // цен на персональные тренировки в источнике по тренерам нет
  * SCHEDULE[]: { id, clubId, hallId, weekday, time, durationMin, title, trainer, month }   // групповые, только женские залы
  * SCHEDULE_NOTE: string
- * NEWS[]: { id, kind: 'news' | 'event', title, lede, text, date: 'YYYY-MM-DD', eventDate, image: src | null,
- *   clubId: string | null (null = вся сеть), side: 'men' | 'women' }
+ * NEWS[]: { id, kind: 'news' | 'event', title, lede, text, date: 'YYYY-MM-DD', eventDate, image: src | null, imageW, imageH,
+ *   clubId: string | null (null = вся сеть), side: 'women' | null }   // null = общая новость, показывать всем; 'women' только в женской ленте
  * CONTACTS: { network, phones[], instagram, instagramHandle, instagramWoman, telegram, site, slogan }
  * MEDIA: { heroes: [{src, side, club, w, h}], video: src | null }
  */
@@ -204,8 +204,8 @@ export const CLUBS = [
     "zone": "hall",
     "zoneLabel": "Тренажёрный зал",
     "alt": "Длинный мужской зал на Бейбулатова: ряд силовых стоек со штангами, гири и полоса искусственной травы вдоль зала",
-    "w": 1920,
-    "h": 1065
+    "w": 1000,
+    "h": 555
    },
    {
     "src": "img/clubs/beybulatova/bey-m-free-01.webp",
@@ -214,8 +214,8 @@ export const CLUBS = [
     "zone": "free",
     "zoneLabel": "Свободные веса",
     "alt": "Двухъярусная стойка с гантелями у зеркальной стены",
-    "w": 1920,
-    "h": 1280
+    "w": 1000,
+    "h": 667
    },
    {
     "src": "img/clubs/beybulatova/bey-m-cardio-01.webp",
@@ -224,8 +224,8 @@ export const CLUBS = [
     "zone": "cardio",
     "zoneLabel": "Кардио",
     "alt": "Ряд беговых дорожек вдоль всего зала",
-    "w": 1920,
-    "h": 1080
+    "w": 1000,
+    "h": 562
    },
    {
     "src": "img/clubs/beybulatova/bey-m-fight-01.webp",
@@ -234,8 +234,8 @@ export const CLUBS = [
     "zone": "fight",
     "zoneLabel": "Единоборства",
     "alt": "Октагон для единоборств с баннерами «Бразильское джиу-джитсу», «Каратэ», «Ушу-саньда»",
-    "w": 1920,
-    "h": 902
+    "w": 1000,
+    "h": 470
    },
    {
     "src": "img/clubs/beybulatova/bey-m-spa-01.webp",
@@ -244,8 +244,8 @@ export const CLUBS = [
     "zone": "spa",
     "zoneLabel": "Восстановление",
     "alt": "Купель из светлого дерева со ступенькой в серой нише (ледяная бочка)",
-    "w": 1920,
-    "h": 1200
+    "w": 1000,
+    "h": 625
    },
    {
     "src": "img/clubs/beybulatova/bey-m-wet-01.webp",
@@ -254,8 +254,8 @@ export const CLUBS = [
     "zone": "wet",
     "zoneLabel": "Душевые и раздевалки",
     "alt": "Ряд душевых кабин с матовыми дверями и серой плиткой",
-    "w": 1920,
-    "h": 1200
+    "w": 1000,
+    "h": 625
    },
    {
     "src": "img/clubs/beybulatova/bey-w-hall-01.webp",
@@ -294,8 +294,8 @@ export const CLUBS = [
     "zone": "group_room",
     "zoneLabel": "Зал групповых занятий",
     "alt": "Зал групповых занятий женского этажа на Бейбулатова с зеркалами и подсветкой",
-    "w": 1280,
-    "h": 960
+    "w": 1000,
+    "h": 750
    }
   ],
   "hero": {
@@ -456,8 +456,8 @@ export const CLUBS = [
     "zone": "hall",
     "zoneLabel": "Тренажёрный зал",
     "alt": "Зал на 5 этаже: серые диваны для отдыха и длинный ряд беговых дорожек под высоким потолком",
-    "w": 1500,
-    "h": 1000
+    "w": 1000,
+    "h": 667
    },
    {
     "src": "img/clubs/etazhi/et-m-spa-01.webp",
@@ -466,8 +466,8 @@ export const CLUBS = [
     "zone": "spa",
     "zoneLabel": "Восстановление",
     "alt": "Просторная сауна: деревянные полки в два яруса и тёплая подсветка",
-    "w": 1500,
-    "h": 1000
+    "w": 1000,
+    "h": 667
    },
    {
     "src": "img/clubs/etazhi/et-m-lobby-01.webp",
@@ -476,8 +476,8 @@ export const CLUBS = [
     "zone": "lobby",
     "zoneLabel": "Ресепшен и лаунж",
     "alt": "Холл «Этажей»: большой логотип Atletica на тёмной стене и жёлтые диваны",
-    "w": 1500,
-    "h": 1000
+    "w": 1000,
+    "h": 667
    },
    {
     "src": "img/clubs/etazhi/et-m-hall-02.webp",
@@ -486,8 +486,8 @@ export const CLUBS = [
     "zone": "hall",
     "zoneLabel": "Тренажёрный зал",
     "alt": "Силовая зона с блочными рамами и баннером Atletica под высоким потолком",
-    "w": 1200,
-    "h": 1000
+    "w": 1000,
+    "h": 833
    },
    {
     "src": "img/clubs/etazhi/et-w-hall-01.webp",
@@ -496,8 +496,8 @@ export const CLUBS = [
     "zone": "hall",
     "zoneLabel": "Тренажёрный зал",
     "alt": "Зал на 5 этаже: диваны для отдыха и ряд беговых дорожек под высоким потолком",
-    "w": 1500,
-    "h": 1000
+    "w": 1000,
+    "h": 667
    },
    {
     "src": "img/clubs/etazhi/et-w-lobby-01.webp",
@@ -506,8 +506,8 @@ export const CLUBS = [
     "zone": "lobby",
     "zoneLabel": "Ресепшен и лаунж",
     "alt": "Холл «Этажей»: логотип Atletica на стене и жёлтые диваны",
-    "w": 1500,
-    "h": 1000
+    "w": 1000,
+    "h": 667
    },
    {
     "src": "img/clubs/etazhi/et-w-hall-02.webp",
@@ -516,8 +516,8 @@ export const CLUBS = [
     "zone": "hall",
     "zoneLabel": "Тренажёрный зал",
     "alt": "Силовая зона с блочными рамами под высоким потолком",
-    "w": 1200,
-    "h": 1000
+    "w": 1000,
+    "h": 833
    }
   ],
   "hero": {
@@ -678,8 +678,8 @@ export const CLUBS = [
     "zone": "hall",
     "zoneLabel": "Тренажёрный зал",
     "alt": "Светлый зал Миркато: тренажёры вдоль окон, силовая рама и белые колонны",
-    "w": 1600,
-    "h": 1066
+    "w": 1000,
+    "h": 666
    },
    {
     "src": "img/clubs/mirkato/mk-m-free-01.webp",
@@ -688,8 +688,8 @@ export const CLUBS = [
     "zone": "free",
     "zoneLabel": "Свободные веса",
     "alt": "Блины с логотипом Atletica на стойке и гриф у силовой рамы",
-    "w": 1600,
-    "h": 1066
+    "w": 1000,
+    "h": 666
    },
    {
     "src": "img/clubs/mirkato/mk-m-cardio-01.webp",
@@ -698,8 +698,8 @@ export const CLUBS = [
     "zone": "cardio",
     "zoneLabel": "Кардио",
     "alt": "Беговые дорожки у окна с жалюзи",
-    "w": 1300,
-    "h": 867
+    "w": 1000,
+    "h": 667
    },
    {
     "src": "img/clubs/mirkato/mk-m-hall-02.webp",
@@ -708,8 +708,8 @@ export const CLUBS = [
     "zone": "hall",
     "zoneLabel": "Тренажёрный зал",
     "alt": "Зал Миркато: силовая рама, стойки с гантелями и тренажёр на фоне зеркал",
-    "w": 1600,
-    "h": 1066
+    "w": 1000,
+    "h": 666
    },
    {
     "src": "img/clubs/mirkato/mk-m-cardio-02.webp",
@@ -718,8 +718,8 @@ export const CLUBS = [
     "zone": "cardio",
     "zoneLabel": "Кардио",
     "alt": "Ряд эллиптических тренажёров вдоль светлой стены",
-    "w": 1300,
-    "h": 867
+    "w": 1000,
+    "h": 667
    },
    {
     "src": "img/clubs/mirkato/mk-w-hall-01.webp",
@@ -728,8 +728,8 @@ export const CLUBS = [
     "zone": "hall",
     "zoneLabel": "Тренажёрный зал",
     "alt": "Светлый зал Миркато: тренажёры у окон с жалюзи и белые колонны",
-    "w": 1600,
-    "h": 1066
+    "w": 1000,
+    "h": 666
    },
    {
     "src": "img/clubs/mirkato/mk-w-free-01.webp",
@@ -738,8 +738,8 @@ export const CLUBS = [
     "zone": "free",
     "zoneLabel": "Свободные веса",
     "alt": "Блины с логотипом Atletica на стойке",
-    "w": 1600,
-    "h": 1066
+    "w": 1000,
+    "h": 666
    },
    {
     "src": "img/clubs/mirkato/mk-w-cardio-01.webp",
@@ -748,8 +748,8 @@ export const CLUBS = [
     "zone": "cardio",
     "zoneLabel": "Кардио",
     "alt": "Беговые дорожки у окна с жалюзи",
-    "w": 1300,
-    "h": 867
+    "w": 1000,
+    "h": 667
    },
    {
     "src": "img/clubs/mirkato/mk-w-hall-02.webp",
@@ -758,8 +758,8 @@ export const CLUBS = [
     "zone": "hall",
     "zoneLabel": "Тренажёрный зал",
     "alt": "Зал Миркато: силовая рама и стойки с гантелями на фоне зеркал",
-    "w": 1600,
-    "h": 1066
+    "w": 1000,
+    "h": 666
    },
    {
     "src": "img/clubs/mirkato/mk-w-cardio-02.webp",
@@ -768,8 +768,8 @@ export const CLUBS = [
     "zone": "cardio",
     "zoneLabel": "Кардио",
     "alt": "Ряд эллиптических тренажёров вдоль светлой стены",
-    "w": 1300,
-    "h": 867
+    "w": 1000,
+    "h": 667
    }
   ],
   "hero": {
@@ -1403,7 +1403,7 @@ export const SERVICES = [
 
 export const INCLUDED = {
  "bonuses": {
-  "cocktails": "Бонусные коктейли из бара клуба: по одному на месяц абонемента (на сроки от 3 месяцев)",
+  "cocktails": "Бонусные коктейли из бара клуба: 12 на год, 6 на полгода, 3 на 3 месяца",
   "guestVisits": "Гостевые посещения: разовые визиты, которые можно отдать другу",
   "freeze": "Заморозка абонемента: 2 месяца на год, 1 месяц на полгода, 2 недели на 3 месяца"
  },
@@ -1723,7 +1723,9 @@ export const TRAINERS = [
   "about": null,
   "education": "ДГУ социальный факультет; ДГПУ физкультурный факультет; Медицинский колледж; Обучение по кинезиотерапии и реабилитации; Колледж Бена Вейдера (инструктор тренажерного зала).",
   "photo": "img/trainers/13.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t14",
@@ -1746,7 +1748,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Диплом колледжа фитнеса и бодибилдинга им. Б.Вэйдера (г. Москва), Дополнительные семинары в школе фитнеса «VP Fitness consulting» (г. Москва/Санкт-Петербург): «Коррекция осанки»; «Функциональный тренинг»; «Физиология гормональной системы. Основы эндокринологии»; «Физиология беременности. Перинатальный тренинг и послеродовое восстановление».",
   "photo": "img/trainers/14.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t16",
@@ -1766,7 +1770,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Московский государственный институт культуры «Хореограф».",
   "photo": "img/trainers/16.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t17",
@@ -1789,7 +1795,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Астраханский государственный технический университет; Саратовская государственная юридическая академия по специальности; Диплом колледжа фитнеса и бодибилдинга им. Б.Вэйдера (г. Москва); Дополнительные семинары в школе фитнеса «VP Fitness consulting» (г. Москва/Санкт-Петербург); Дополнительные семинары в школе фитнеса «Fit Standart» (г. Краснодар); Дополнительные семинары в центре «Анатомия»; Фитнес школа «Тенсегрети»; «Миофасциальная коррекция и адаптивное тейпирование в практике тренера» (г. Санкт-Петербург); «Визуальная диагностика и коррекция осанки»; «Диагностика и коррекция стопы»; «Диагностика и коррекция тазового дна, ГБД и мышц кора»; «Активация ягодиц методом прикладной кинезиологии».",
   "photo": "img/trainers/17.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t18",
@@ -1810,7 +1818,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Нижневартовский государственный университет: менеджмент (2011–2015), педагог по физической культуре (2016–2021). IRON ACADEMY, фитнес-тренер.",
   "photo": "img/trainers/18.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t19",
@@ -1831,7 +1841,9 @@ export const TRAINERS = [
   "about": null,
   "education": "1) Федерация Фитнеса и Аэробики - персональный тренер 2) Академия Вэлнесс - персональный тренер, гибкость и методика проведения занятий по стретчингу 3) ООО «Индустрия Фитнеса» - «фитнес-тренер», «Подготовка к беременности, тренировки с беременными и восстановление после родов», 4) Колледж им. Бена Вэйдера - эргогеника питания (Базовый рацион и нутрицевтики) 5) Миофасциальный релиз, диетология в фитнесе, основы спортивной эндокринологии, реабилитационный фитнес при заболеваниях позвоночника и суставов, работа с поясничным отделом, динамическая анатомия, биомеханика таза и нижних конечностей в закрытой кинематической цепи, пилатес с эластичной лентой - баланс силы и гибкости, функциональный тренинг.",
   "photo": "img/trainers/19.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t20",
@@ -1854,7 +1866,9 @@ export const TRAINERS = [
   "about": null,
   "education": "ООО «Фитнес Академия» г. Астрахань Фитнес тренер.",
   "photo": "img/trainers/20.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t21",
@@ -1874,7 +1888,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/21.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t22",
@@ -1895,7 +1911,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/22.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t23",
@@ -1914,7 +1932,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Колледж фитнеса и бодибилдинга им. Бена Вейдера.",
   "photo": "img/trainers/23.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t24",
@@ -1933,7 +1953,9 @@ export const TRAINERS = [
   "about": null,
   "education": "ДГУ ИЭУР, Колледж Фитнеса и Бодибилдинга им. Бена Вейдера.",
   "photo": "img/trainers/24.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t27",
@@ -1952,7 +1974,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Курганский государственный университет, Экономическая безопасность; Курсы Медведевой, Олимпия фитнес.",
   "photo": "img/trainers/27.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t36",
@@ -1973,7 +1997,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Педагог по физической культуре (ДГПУ).",
   "photo": "img/trainers/36.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t37",
@@ -1994,7 +2020,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Мастер спорта по плаванию. Тренер-преподаватель по плаванию (ДГПУ).",
   "photo": "img/trainers/37.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t38",
@@ -2015,7 +2043,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Мастер спорта по бодибилдингу. Чемпион Дагестана по бодибилдингу 2018, 2019 гг.",
   "photo": "img/trainers/38.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t39",
@@ -2037,7 +2067,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Педагог по физической культуре и спорту (ДГУ). Сертифицированный фитнес-тренер.",
   "photo": "img/trainers/39.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t40",
@@ -2059,7 +2091,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Колледж фитнеса и бодибилдинга им. Бена Вейдера, г. Санкт-Петербург, 2016 г.",
   "photo": "img/trainers/40.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t41",
@@ -2080,7 +2114,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/41.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t42",
@@ -2100,7 +2136,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/42.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t43",
@@ -2122,7 +2160,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Педагог по физической культуре и спорту (ДГУ).",
   "photo": "img/trainers/43.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t44",
@@ -2143,7 +2183,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/44.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t45",
@@ -2165,7 +2207,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/45.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t46",
@@ -2187,7 +2231,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/46.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t47",
@@ -2209,7 +2255,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/47.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t48",
@@ -2229,7 +2277,9 @@ export const TRAINERS = [
   "about": null,
   "education": "ДГТУ (Дагестанский государственный технический университет).",
   "photo": "img/trainers/48.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t49",
@@ -2250,7 +2300,9 @@ export const TRAINERS = [
   "about": null,
   "education": "ДГТУ Факультет Информационных систем. Курсы по эндокринологии.",
   "photo": "img/trainers/49.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t50",
@@ -2272,7 +2324,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/50.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t51",
@@ -2292,7 +2346,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Crossfit L1.",
   "photo": "img/trainers/51.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t52",
@@ -2311,7 +2367,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Weider College; FPA нутрициолог.",
   "photo": "img/trainers/52.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t54",
@@ -2331,7 +2389,9 @@ export const TRAINERS = [
   "about": null,
   "education": "РГУТИС менеджмент.",
   "photo": "img/trainers/54.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t55",
@@ -2351,7 +2411,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Колледж Бена Вейдера.",
   "photo": "img/trainers/55.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t56",
@@ -2370,7 +2432,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/56.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t57",
@@ -2389,7 +2453,9 @@ export const TRAINERS = [
   "about": null,
   "education": "ДГТУ, ДГУ. Колледж Бена Вейдера.",
   "photo": "img/trainers/57.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t58",
@@ -2408,7 +2474,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/58.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t61",
@@ -2430,7 +2498,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/61.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t63",
@@ -2451,7 +2521,9 @@ export const TRAINERS = [
   "about": "Тренирую взрослых и детей. Работаю как с новичками, так и с опытными спортсменами. Приведём в форму тех, кто давно не занимался. Пришедшим с нулевой базой поставим технику, силу удара и точность. В первую очередь мы тренируемся для здоровья, а не во вред. Несмотря на молодой возраст, умею находить подход.",
   "education": null,
   "photo": "img/trainers/63.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t64",
@@ -2474,7 +2546,9 @@ export const TRAINERS = [
   "about": "В первую очередь интересуюсь наличием травм и показаниями врачей, целью прихода в зал, прошу сдать анализы и на основании полученных данных составляю план тренировок и питания на три месяца; начинаю с лёгкой Full-body тренировки, постепенно переходя к более прогрессивным нагрузкам. Под моим руководством клиенты избавлялись от болей в спине (грыжи и протрузии), исправляли осанку (кифоз), набирали и сбрасывали массу, восстанавливали ноги после операций, готовились к соревнованиям и выигрывали их. С вас желание, с меня результат.",
   "education": "ЮФУ; Школа Бена Вейдера.",
   "photo": "img/trainers/64.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t66",
@@ -2496,7 +2570,9 @@ export const TRAINERS = [
   "about": null,
   "education": "ДГУНХ.",
   "photo": "img/trainers/66.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t67",
@@ -2518,7 +2594,9 @@ export const TRAINERS = [
   "about": "Помогаю обрести атлетичный внешний вид вместе с улучшением здоровья. Приучаю подопечных к здоровому образу жизни без фанатизма, крайностей и неоправданных рисков для здоровья",
   "education": "ДГУ, физический факультет (медицинская физика); J3University Level 1.",
   "photo": "img/trainers/67.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t68",
@@ -2540,7 +2618,9 @@ export const TRAINERS = [
   "about": "Узнаю, есть ли у человека заболевания или травмы, оцениваю физическое состояние, формулирую цели; советы по питанию (баланс белков, жиров и углеводов), контроль техники упражнений; составляю план питания и план тренировок. Мой клиент сбросил 25 кг и достиг желаемого результата.",
   "education": "Школа Бена Вейдера.",
   "photo": "img/trainers/68.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t69",
@@ -2561,7 +2641,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Аграрный университет имени Джамбулатова.",
   "photo": "img/trainers/69.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t70",
@@ -2583,7 +2665,9 @@ export const TRAINERS = [
   "about": null,
   "education": "колледж Бена Вейдера.",
   "photo": "img/trainers/70.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t71",
@@ -2604,7 +2688,9 @@ export const TRAINERS = [
   "about": null,
   "education": "ДГСХА.",
   "photo": "img/trainers/71.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t72",
@@ -2626,7 +2712,9 @@ export const TRAINERS = [
   "about": null,
   "education": "ДГТУ; ДГПУ (тренер-преподаватель).",
   "photo": "img/trainers/72.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t73",
@@ -2646,7 +2734,9 @@ export const TRAINERS = [
   "about": null,
   "education": null,
   "photo": "img/trainers/73.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t74",
@@ -2668,7 +2758,9 @@ export const TRAINERS = [
   "about": "К каждому ученику стараюсь найти подход. Обучаю боксу — именно учу боксировать, а не просто бить по лапам; работаю и с теми, кто только пробует этот вид спорта, и с теми, кто занимается давно. В прошлом работал с бойцами Гаджи Рабадановым, Тагиром Уланбековым, Икрамом Алискеровым, Мурадом Рамазановым. Главное достижение учеников — стать лучше, чем были до прихода на тренировки",
   "education": "высшее.",
   "photo": "img/trainers/74.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  },
  {
   "id": "t86",
@@ -2689,7 +2781,9 @@ export const TRAINERS = [
   "about": null,
   "education": "Мастер спорта по бодибилдингу. Чемпион Дагестана по бодибилдингу 2018, 2019 гг.",
   "photo": "img/trainers/86.webp",
-  "price": null
+  "price": null,
+  "photoW": 576,
+  "photoH": 720
  }
 ];
 
@@ -3391,7 +3485,9 @@ export const NEWS = [
   "eventDate": null,
   "image": "img/news/mirkato.webp",
   "clubId": "mirkato",
-  "side": "men"
+  "side": null,
+  "imageW": 1000,
+  "imageH": 562
  },
  {
   "id": "rozygrysh-10-let-itogi",
@@ -3403,7 +3499,7 @@ export const NEWS = [
   "eventDate": "2026-10-31",
   "image": null,
   "clubId": null,
-  "side": "men"
+  "side": null
  },
  {
   "id": "peach-builder-v-zalakh",
@@ -3427,7 +3523,9 @@ export const NEWS = [
   "eventDate": null,
   "image": "img/news/beybulatova-men.webp",
   "clubId": "beybulatova",
-  "side": "men"
+  "side": null,
+  "imageW": 600,
+  "imageH": 800
  },
  {
   "id": "beybulatova-zhenskiy-zal-solyariy-saykly",
@@ -3451,7 +3549,7 @@ export const NEWS = [
   "eventDate": null,
   "image": null,
   "clubId": "beybulatova",
-  "side": "men"
+  "side": null
  },
  {
   "id": "etazhi-novye-trenazhery-i-bar",
@@ -3463,7 +3561,9 @@ export const NEWS = [
   "eventDate": null,
   "image": "img/news/etazhi.webp",
   "clubId": "etazhi",
-  "side": "men"
+  "side": null,
+  "imageW": 1000,
+  "imageH": 562
  }
 ];
 
@@ -3498,6 +3598,55 @@ export const CONTACTS = {
 };
 
 export const MEDIA = {
- "heroes": [],
+ "heroes": [
+  {
+   "lowRes": false,
+   "src": "img/hero/bey-m-hall-04.webp",
+   "side": "men",
+   "club": "beybulatova",
+   "w": 1400,
+   "h": 875
+  },
+  {
+   "lowRes": false,
+   "src": "img/hero/bey-m-hall-01.webp",
+   "side": "men",
+   "club": "beybulatova",
+   "w": 1400,
+   "h": 777
+  },
+  {
+   "lowRes": false,
+   "src": "img/hero/mk-m-hall-01.webp",
+   "side": "men",
+   "club": "mirkato",
+   "w": 1400,
+   "h": 933
+  },
+  {
+   "lowRes": false,
+   "src": "img/hero/et-m-lobby-01.webp",
+   "side": "men",
+   "club": "etazhi",
+   "w": 1400,
+   "h": 933
+  },
+  {
+   "lowRes": false,
+   "src": "img/hero/mk-w-hall-01.webp",
+   "side": "women",
+   "club": "mirkato",
+   "w": 1400,
+   "h": 933
+  },
+  {
+   "lowRes": true,
+   "src": "img/hero/bey-w-hall-01.webp",
+   "side": "women",
+   "club": "beybulatova",
+   "w": 770,
+   "h": 536
+  }
+ ],
  "video": null
 };
