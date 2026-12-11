@@ -89,6 +89,8 @@
 .hC-ph{position:absolute;inset:0}
 .hC-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 10px) 10px 0 var(--pad)}
 .hC-logo{height:15px;width:auto}
+.hC-hero::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--sat) + 76px);background:linear-gradient(180deg,rgba(15,14,12,.78),rgba(15,14,12,0));pointer-events:none}
+.hC-top{z-index:1}
 .hC-txt{position:absolute;left:var(--pad);right:var(--pad);bottom:22px}
 .hC-club{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700;margin-bottom:10px;color:var(--fg)}
 .hC-club svg{width:16px;height:16px}

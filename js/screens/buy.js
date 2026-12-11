@@ -1,5 +1,5 @@
 // Покупка и продление абонемента целиком в приложении: клуб → срок → «потяните, чтобы оплатить» → готовый абонемент и чек.
-import { html, raw, icon, bind, $, $$, defineScreen, nav, page, openSheet, haptic, odometer, money, num, fmtDate, addDays, iso, toDate, nPlural, DAYS, segmented, toast, wait, cap, weekday, hm, plural } from '../ui.js';
+import { html, raw, icon, bind, $, $$, defineScreen, nav, backHooks, page, openSheet, haptic, odometer, money, num, fmtDate, addDays, iso, toDate, nPlural, DAYS, segmented, toast, wait, cap, weekday, hm, plural } from '../ui.js';
 import { DATA, store, side, sideWord, club, myClub, hallOf, tariffsFor, singlesFor, tariff, membership, buy, renew, buySingle, addMonths, today, wdOf, me } from '../model.js';
 import { openPass } from './pass.js';
 
@@ -179,7 +179,9 @@ function celebrate({ payment, single, renewing, before, origin }) {
       el.classList.add('is-done');
     }, 380);
   }, 1350);
-  const close = after => { el.classList.add('is-out'); setTimeout(() => { el.remove(); after?.(); }, 380); };
+  const onBack = () => { close(); return true; };
+  backHooks.push(onBack);
+  const close = after => { const i = backHooks.indexOf(onBack); if (i >= 0) backHooks.splice(i, 1); el.classList.add('is-out'); setTimeout(() => { el.remove(); after?.(); }, 380); };
   $('[data-done]', el).addEventListener('click', () => { haptic('light'); close(); });
   $('[data-pass]', el).addEventListener('click', () => { haptic('medium'); close(() => openPass()); });
   $('[data-rc]', el).addEventListener('click', () => openReceipt(payment.id));

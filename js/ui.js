@@ -138,7 +138,10 @@ function dropHistory() { if (useHistory) { ignorePop++; history.back(); } }
 if (useHistory) window.addEventListener('popstate', () => { if (ignorePop > 0) { ignorePop--; return; } back(true); });
 
 /** Шаг назад: закрыть верхний лист или экран. Возвращает false, если закрывать нечего. */
+/** Слои вне общего стека (вход, экран «готово») кладут сюда свой обработчик «назад»: вернул true — нажатие обработано */
+export const backHooks = [];
 export function back(viaPop = false) {
+  if (!viaPop && backHooks.length && backHooks[backHooks.length - 1]()) return true;
   const top = overlays[overlays.length - 1];
   if (top) { top.close(viaPop); return true; }
   if (curTab && curTab !== tabDefs[0].name) { nav.tab(tabDefs[0].name); return true; }

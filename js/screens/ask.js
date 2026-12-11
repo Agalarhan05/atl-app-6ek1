@@ -124,7 +124,7 @@ function aThanks() { return { text: 'Пожалуйста. Если понадо
 function aUnknown() { return { text: 'Этого я пока не знаю. Могу помочь с этим:', k: 'menu', d: { items: starters().slice(0, 4), clubId: myClub().id } }; }
 function aHuman(t, complaint = false) {
   const id = clubIn(t) || myClub().id;
-  return { text: complaint ? 'Спасибо, что сказали. Передам администратору клуба. Если нужно решить сразу, позвоните.' : 'Передам администратору клуба. Быстрее всего позвонить, можно и написать в WhatsApp.', k: 'human', d: { clubId: id } };
+  return { text: complaint ? 'Спасибо, что сказали. Такое лучше сразу решить с администратором клуба: позвоните или напишите.' : 'С этим поможет администратор клуба. Быстрее всего позвонить, можно и написать в WhatsApp.', k: 'human', d: { clubId: id } };
 }
 
 function aPrice(t, pre = '') {
@@ -507,7 +507,7 @@ const ACTS = {
 /** Открыть помощника. text — сразу задать этот вопрос. */
 export function openAsk(text) {
   if (cur) { if (text) send(text); return; }
-  const body = html`<div class="ask"><p class="ask-intro">Тот же помощник, что отвечает вам в WhatsApp. Здесь он может не только ответить, но и сделать.</p><div class="ask-log"></div></div>`;
+  const body = html`<div class="ask"><p class="ask-intro">Онлайн-помощник Atletica. Не только ответит, но и сделает: заморозит, запишет, покажет цены.</p><div class="ask-log"></div></div>`;
   const foot = html`<form class="ask-bar" autocomplete="off"><input class="input ask-input" type="text" enterkeyhint="send" maxlength="500" placeholder="Напишите вопрос" aria-label="Вопрос клубу"><button class="ask-send" type="submit" aria-label="Отправить" disabled>${icon('up')}</button></form>`;
   const c = { chain: Promise.resolve() };
   const api = openSheet({ title: 'Спросите клуб', body, foot, full: true, cls: 'ask-sheet', onClose: () => { if (cur === c) cur = null; vv?.removeEventListener('resize', fit); vv?.removeEventListener('scroll', fit); } });

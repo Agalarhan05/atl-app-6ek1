@@ -204,8 +204,8 @@ defineScreen('membership', {
 function openCocktails() {
   const m = membership();
   const body = html`<div class="sheet-body pad mb-ck">
-    <div class="mb-ck-n"><b class="t-num">${m?.cocktailsLeft ?? 0}</b><span>${plural(m?.cocktailsLeft ?? 0, ['коктейль', 'коктейля', 'коктейлей'])}<br>осталось</span></div>
-    <p>Назовите номер телефона на баре клуба, бармен спишет коктейль с абонемента. Карту показывать не нужно.</p>
+    <div class="mb-ck-n"><b class="t-num">${m?.cocktailsLeft ?? 0}</b><span>${plural(m?.cocktailsLeft ?? 0, ['коктейль', 'коктейля', 'коктейлей'])}<br>${(m?.cocktailsLeft ?? 0) % 10 === 1 && (m?.cocktailsLeft ?? 0) % 100 !== 11 ? 'остался' : 'осталось'}</span></div>
+    <p>Назовите номер телефона на баре клуба, и коктейль спишут с абонемента.</p>
     <p class="mute">${DATA.INCLUDED.bonuses?.cocktails || ''}</p>
   </div>`;
   const foot = html`<button class="btn line">Понятно</button>`;
@@ -382,7 +382,7 @@ async function share(g) {
 
 export function openGuest() {
   const body = html`<div class="gs"></div>`, foot = html`<div class="gs-foot"></div>`;
-  const s = openSheet({ title: 'Гостевой визит', body, foot, tall: true });
+  const s = openSheet({ title: 'Гостевой визит', body, foot, tall: !!membership()?.guestTotal });
   const st = { name: '', date: null, clubId: membership()?.clubId || myClub().id, shown: null };
   const go = (fn, ...a) => { s.close(); setTimeout(() => fn(...a), 60); };
 

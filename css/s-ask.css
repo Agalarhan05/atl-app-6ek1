@@ -129,3 +129,5 @@ button.ac-r.is-pressed{background:var(--s1);transition-duration:0s}
 .ask-send svg{width:22px;height:22px;stroke-width:2.2}
 .ask-send[disabled]{background:var(--s2);color:var(--faint)}
 .ask-send.is-pressed{transform:scale(.92)}
+
+@media (max-width:370px){.ac-time{font-size:17px;min-width:46px}.ac-r{gap:10px}.ac-mini{padding:0 10px}}

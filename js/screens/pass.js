@@ -1,5 +1,5 @@
 // Пропуск: жёлтый экран с кодом. Работает без сети: код считается на телефоне и меняется каждые 30 секунд.
-import { html, raw, icon, $, openSheet, haptic, odometer, fmtDate, hm, nPlural, toast, wait } from '../ui.js';
+import { html, raw, icon, $, openSheet, haptic, odometer, fmtDate, hm, nPlural, toast, wait, iso, relDay } from '../ui.js';
 import { membership, me, passCode, passPayload, checkIn, rhythm, unfreeze, hallStatus, sideWord, side, store, myClub } from '../model.js';
 import { openBuy } from './buy.js';
 
@@ -19,12 +19,12 @@ export function openPass(fromEl) {
   if (m && m.state === 'frozen') return frozenPass();
   const c = m ? m.club : myClub(), st = hallStatus(c.id);
   const body = html`<div class="pass">
-    <div class="pass-head"><div class="pass-club">${c.short}</div><div class="pass-who">${me()?.name || ''}</div></div>
+    <div class="pass-head"><div class="pass-club">${c.short}</div></div>
     <button class="pass-qr" data-scan aria-label="Код пропуска"><span class="pass-qr-in"></span></button>
     <div class="pass-code"><span class="pass-code-l">Код для стойки</span><b class="t-num" data-code></b></div>
     <div class="pass-timer"><i></i></div>
     <div class="pass-notes">
-      <div><span>${m ? 'Абонемент' : 'Разовое посещение'}</span><b>${m ? `до ${fmtDate(m.end, { year: true })}` : 'сегодня'}</b></div>
+      <div><span class="pass-who">${me()?.name ? me().name + ' · ' : ''}${m ? 'абонемент' : 'разовое посещение'}</span><b>${m ? `до ${fmtDate(m.end, { year: true })}` : 'сегодня'}</b></div>
       <div class="pass-off">${icon('offline')}<span>Работает без сети. Код меняется каждые 30 секунд</span></div>
     </div>
     ${st.shared && !st.mineToday ? html`<div class="pass-warn">Сегодня в клубе ${sideWord(side() === 'men' ? 'women' : 'men', 'day').toLowerCase()}. Ваш следующий день — ${st.openAt ? fmtDate(st.openAt) : ''}</div>` : ''}
@@ -48,9 +48,15 @@ export function openPass(fromEl) {
   navigator.wakeLock?.request?.('screen').then(l => { lock = l; }).catch(() => {});
   $('[data-scan]', body).addEventListener('click', async () => {
     if (!ok.hidden) return;
-    haptic('success'); checkIn(c.id);
-    const r = rhythm();
-    $('[data-ok]', ok).textContent = `${hm(new Date())}, ${c.short}. ${r.count >= r.goal ? 'Норма недели выполнена' : `Тренировка ${r.count} из ${r.goal} на этой неделе`}`;
+    haptic('success');
+    const now = hallStatus(c.id);
+    if (now.open) {
+      checkIn(c.id);
+      const r = rhythm();
+      $('[data-ok]', ok).textContent = `${hm(new Date())}, ${c.short}. ${r.count >= r.goal ? 'Норма недели выполнена' : `Тренировка ${r.count} из ${r.goal} на этой неделе`}`;
+    } else {   // клуб закрыт или сегодня день другой стороны: проход показываем, но посещение не записываем
+      $('[data-ok]', ok).textContent = `Так выглядит проход. Сейчас ${now.shared && !now.mineToday ? 'в клубе день другой стороны' : 'клуб закрыт'}${now.openAt ? ', ваш зал откроется ' + (iso(now.openAt) === iso(new Date()) ? 'в ' : relDay(now.openAt) + ' в ') + hm(now.openAt) : ''}. Посещение не записано`;
+    }
     ok.hidden = false; requestAnimationFrame(() => ok.classList.add('is-on'));
     await wait(2200); s.close();
   });

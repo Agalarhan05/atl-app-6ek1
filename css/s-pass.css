@@ -6,8 +6,9 @@
 .pass-sheet .sheet-head{padding-bottom:0}
 .pass{position:relative;display:flex;flex-direction:column;align-items:stretch;min-height:100%;padding:8px var(--pad) calc(var(--sab) + 20px)}
 .pass-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.pass-club{font-size:40px;line-height:.95;font-weight:900;letter-spacing:-.04em;text-transform:uppercase}
-.pass-who{font-size:15px;font-weight:700;padding-bottom:3px}
+.pass-club{font-size:min(40px,10.6vw);line-height:.95;font-weight:900;letter-spacing:-.04em;text-transform:uppercase}
+.pass-who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pass-notes b{flex:none}
 .pass-qr{display:block;width:min(100%,46vh);margin:26px auto 0;aspect-ratio:1;padding:0;color:var(--on-y);transition:transform var(--t-tap) var(--e-out)}
 .pass-qr.is-pressed{transform:scale(.98)}
 .pass-qr-in{display:block;width:100%;height:100%}

@@ -95,7 +95,7 @@ export function loadToday(clubId, sd = side(), d = new Date()) {
 export const tariffsFor = (clubId, sd = side()) => D.TARIFFS.filter(t => t.hallId === hallOf(clubId, sd).id && t.kind === 'membership').sort((a, b) => b.months - a.months || b.price - a.price);
 export const singlesFor = (clubId, sd = side()) => D.TARIFFS.filter(t => t.hallId === hallOf(clubId, sd).id && t.kind === 'single');
 export const tariff = id => D.TARIFFS.find(t => t.id === id);
-export const priceFrom = (clubId, sd = side()) => { const ts = tariffsFor(clubId, sd).filter(t => !t.priceNote || !/дневн|16:00/i.test(t.title + t.priceNote)); const y = ts.find(t => t.months === 12) || ts[0]; return y ? { perMonth: Math.round(y.price / y.months / 10) * 10, tariff: y } : null; };
+export const priceFrom = (clubId, sd = side()) => { const ts = tariffsFor(clubId, sd).filter(t => !t.priceNote || !/дневн|16:00/i.test(t.title + t.priceNote)); const y = ts.find(t => t.months === 12) || ts[0]; return y ? { perMonth: Math.round(y.price / y.months), tariff: y } : null; };
 
 /* ───────── абонемент ───────── */
 /** Абонемент с вычисленным состоянием или null.

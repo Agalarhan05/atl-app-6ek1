@@ -1,6 +1,6 @@
 // Первый запуск: обложка → номер → код → имя → свои залы. И экран «как установить» для браузера телефона.
 // Договор с main.js: installGate() → true, если показан экран установки; startFlow() — вход поверх приложения.
-import { html, raw, icon, bind, photo, rise, $, $$, haptic, env, wait } from '../ui.js';
+import { html, raw, icon, bind, photo, rise, $, $$, haptic, env, wait, backHooks } from '../ui.js';
 import { DATA, store, signIn, me } from '../model.js';
 
 const WD2 = ['', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
@@ -312,6 +312,8 @@ export function startFlow() {
       cover.style.pointerEvents = '';
     }
     const PREV = { phone: 'cover', code: 'phone', name: 'phone', halls: 'name' };
+    const nativeBack = () => { if (!PREV[S.step]) return false; stepBack(); return true; };   // системное «назад» в APK
+    backHooks.push(nativeBack);
     function stepBack() {
       const to = PREV[S.step]; if (!to) return;
       haptic('light');
@@ -355,6 +357,7 @@ export function startFlow() {
       signIn({ name: S.name || 'Гость', phone: phoneText(S.phone), side: S.side || 'men' });
       if (useHist && S.depth > 0) { ignorePop++; history.go(-S.depth); S.depth = 0; }
       window.removeEventListener('popstate', onPop);
+      { const i = backHooks.indexOf(nativeBack); if (i >= 0) backHooks.splice(i, 1); }
       vv?.removeEventListener('resize', fit); vv?.removeEventListener('scroll', fit);
       await wait(60);
       const stage = $('#stage');
