@@ -233,7 +233,7 @@ export function openBooking(trainerId) {
     haptic('success');
     const title = $('.sheet-title', s.el), sub = $('.sheet-sub', s.el);
     if (title) title.textContent = 'Вы записаны';
-    if (sub) sub.textContent = 'Тренер увидит запись в своём расписании';
+    if (sub) sub.textContent = 'Запись сохранена и видна на главном экране';
     const ok = html`<div class="pt-ok">
       <div class="pt-ok-when rise"><b class="t-num">${at}</b><span>${cap(weekday(d))}, ${fmtDate(d)}</span></div>
       <div class="rows pt-ok-rows rise">

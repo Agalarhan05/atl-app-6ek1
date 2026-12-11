@@ -82,7 +82,7 @@ function lists() {
     <div class="rows rise">
       ${row({ act: 'stats', ic: 'flame', t: 'Ритм', s: rhythmLine() })}
       ${row({ act: 'bookings', ic: 'calendar', t: 'Мои записи', s: next ? `Ближайшая ${relDay(next.date)} в ${next.time}` : 'Пока ничего не записано', end: up.length ? html`<span class="row-val">${up.length}</span>` : '' })}
-      ${m ? row({ act: 'guest', ic: 'ticket', t: 'Гости', s: `Осталось ${m.guestLeft} из ${nPlural(m.guestTotal, ['визита', 'визитов', 'визитов'])}` }) : ''}
+      ${m ? row({ act: 'guest', ic: 'ticket', t: 'Гостевые визиты', s: `Осталось ${m.guestLeft} из ${nPlural(m.guestTotal, ['визита', 'визитов', 'визитов'])}` }) : ''}
     </div>
     <div class="me-h rise">Оплата</div>
     <div class="rows rise">
@@ -92,7 +92,7 @@ function lists() {
     <div class="me-h rise">Клуб</div>
     <div class="rows rise">
       ${row({ act: 'club', ic: 'pin', t: 'Мой клуб', s: `${c.short}, ${statusWords(c.id).poster.join(' ').toLowerCase()}` })}
-      ${row({ act: 'ask', ic: 'ask', t: 'Спросить клуб', s: 'Онлайн-помощник ответит здесь же' })}
+      ${row({ act: 'ask', ic: 'ask', t: 'Спросите клуб', s: 'Онлайн-помощник ответит здесь же' })}
       ${row({ ic: 'phone', t: 'Позвонить в клуб', s: c.phone, href: `tel:${c.phoneE164}` })}
     </div>
     <div class="me-h rise">Приложение</div>

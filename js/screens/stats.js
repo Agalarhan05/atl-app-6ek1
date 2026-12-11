@@ -49,7 +49,7 @@ function habits(visits) {
 function habitLine({ hours, wds }) {
   const top = hours.reduce((a, b) => (b.n > a.n ? b : a)), sorted = [...wds].sort((a, b) => b.n - a.n);
   const two = sorted[1].n >= sorted[0].n * .8 ? [sorted[0], sorted[1]].sort((a, b) => a.wd - b.wd) : [sorted[0]];
-  return `Чаще всего вы приходите в ${top.h} ${plural(top.h, ['час', 'часа', 'часов'])} по ${two.map(x => WD_DAT[x.wd]).join(' и ')}`;
+  return `Чаще всего вы приходите в ${top.h} ${plural(top.h, ['час', 'часа', 'часов'])} по ${two.map(x => WD_DAT[x.wd]).join(' и ')}`;
 }
 function favClub(visits) {
   const c = {}; visits.forEach(v => { c[v.clubId] = (c[v.clubId] || 0) + 1; });

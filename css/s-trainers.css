@@ -122,3 +122,12 @@
 .trp-hero-txt{z-index:1}
 .tl-chips{gap:6px}
 .tl-chips .chip{padding:0 12px}
+
+.pt-day{background:var(--s2);box-shadow:none}
+.pt-day.is-closed,.pt-day.is-full{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.pt-day.is-on{background:var(--bone)}
+.pt-day.is-on b{color:var(--on-bone)}
+.pt-day.is-on .pt-wd,.pt-day.is-on .pt-mo{color:var(--on-bone);opacity:.6}
+.pt-t{background:var(--s2);box-shadow:none}
+.pt-t.is-taken{background:transparent;box-shadow:inset 0 0 0 1px var(--line);opacity:1}
+.pt-t.is-on{background:var(--bone);color:var(--on-bone)}

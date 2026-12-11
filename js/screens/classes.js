@@ -73,7 +73,7 @@ function seatsEnd(c, ph) {
   if (ph === 'past') return html`<span class="tr-end">Закончилось</span>`;
   if (ph === 'now') return html`<span class="tr-end tr-now"><span class="dot"></span>Идёт</span>`;
   if (c.left === 0) return html`<span class="tr-end is-full">мест нет</span>`;
-  if (c.left <= 3) return html`<span class="tr-end is-few">осталось ${nPlural(c.left, SEATS)}</span>`;
+  if (c.left <= 3) return html`<span class="tr-end is-few">${nPlural(c.left, SEATS)}</span>`;
   return html`<span class="tr-end">${nPlural(c.left, SEATS)}</span>`;
 }
 function classRow(c) {

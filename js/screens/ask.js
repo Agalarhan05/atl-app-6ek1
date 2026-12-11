@@ -123,7 +123,7 @@ function answer(q) {
 function aHello() { const n = me()?.name; return { text: `Здравствуйте${n ? ', ' + n : ''}. Чем помочь?`, chips: starters().slice(0, 3) }; }
 function aWho() { return { text: 'Я онлайн-помощник Atletica: отвечаю на вопросы о клубе и помогаю с абонементом. Если нужен человек, покажу, как связаться с администратором.', chips: starters().slice(0, 3) }; }
 function aThanks() { return { text: 'Пожалуйста. Если понадобится что-то ещё, пишите.', chips: starters().slice(0, 3) }; }
-function aUnknown() { return { text: 'Этого я пока не знаю. Могу помочь с этим:', k: 'menu', d: { items: starters().slice(0, 4), clubId: myClub().id } }; }
+function aUnknown() { return { ...aHuman(''), text: 'На это лучше ответит администратор клуба: позвоните или напишите ему.' }; }
 function aHuman(t, complaint = false) {
   const id = clubIn(t) || myClub().id;
   return { text: complaint ? 'Спасибо, что сказали. Такое лучше сразу решить с администратором клуба: позвоните или напишите.' : 'С этим поможет администратор клуба. Быстрее всего позвонить, можно и написать в WhatsApp.', k: 'human', d: { clubId: id } };

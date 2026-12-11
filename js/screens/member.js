@@ -2,7 +2,7 @@
 import { html, raw, icon, bind, photo, $, $$, defineScreen, nav, page, rise, openSheet, confirmSheet, toast, haptic, odometer,
   nPlural, plural, DAYS, fmtDate, weekday, iso, toDate, addDays, daysBetween, cap, clamp, money } from '../ui.js';
 import { DATA, store, side, sideWord, club, myClub, membership, freeze, unfreeze, addGuest, cancelGuest, priceFrom,
-  clubHero, dayOwner, today } from '../model.js';
+  clubHero, dayOwner, today, includedNames } from '../model.js';
 import { openBuy } from './buy.js';
 
 const NB = ' ';
@@ -115,8 +115,9 @@ function stock(m) {
   const rows = [];
   if (fT) rows.push(line('freeze', 'Дни заморозки', m.freezeLeft, fT, m.state === 'frozen' ? `Сейчас заморожен ${span(m.frozen.from, m.frozen.to)}` : m.freezePlanned ? `Заморозка ${span(m.frozen.from, m.frozen.to)}` : m.freezeLeft ? '' : 'Запас пополнится при продлении'));
   else rows.push(html`<button class="row" data-act="freeze"><span class="row-main"><span class="row-t">Заморозка</span><span class="row-s wrap-ok">В абонементе на ${nPlural(m.months, ['месяц', 'месяца', 'месяцев'])} заморозки нет</span></span><span class="row-end">${icon('chev')}</span></button>`);
-  if (gT) rows.push(line('guest', 'Гостевые визиты', m.guestLeft, gT, ''));
-  if (cT) rows.push(line('cocktails', 'Бонусные коктейли', m.cocktailsLeft, cT, ''));
+  const carried = (n, all) => (n > 0 && all > n ? `${all - n} по новому сроку и ${n} с прошлого` : '');
+  if (gT) rows.push(line('guest', 'Гостевые визиты', m.guestLeft, gT, carried(m.carry?.guest, gT)));
+  if (cT) rows.push(line('cocktails', 'Бонусные коктейли', m.cocktailsLeft, cT, carried(m.carry?.cocktails, cT)));
   const el = html`<section class="sec rise"><div class="sec-h"><h2>Осталось</h2></div><div class="rows mb-rows">${rows}</div></section>`;
   const fill = () => $$('[data-sx]', el).forEach(i => { i.style.transform = `scaleX(${i.dataset.sx})`; });
   if (drawn) { $$('[data-sx]', el).forEach(i => { i.style.transition = 'none'; }); fill(); }
@@ -130,16 +131,14 @@ function actionRows(m) {
   return html`<section class="sec rise"><div class="sec-h"><h2>Действия</h2></div><div class="rows">
     ${r('renew', 'card', 'Продлить', m.state === 'soon' || m.state === 'expired' ? 'Новый срок прибавится к текущему' : 'Новый срок начнётся после текущего')}
     ${r('freeze', 'snow', fz[0], fz[1])}
-    ${r('guest', 'ticket', 'Пригласить гостя', m.guestLeft ? `Осталось ${nPlural(m.guestLeft, visitsW)}` : 'Визитов не осталось')}
+    ${r('guest', 'ticket', 'Гостевой визит', m.guestLeft ? `Осталось ${nPlural(m.guestLeft, visitsW)}` : 'Визитов не осталось')}
     ${r('payments', 'receipt', 'Платежи и чеки', '')}
   </div></section>`;
 }
 
-/* короткое имя пункта: без пояснений после двоеточия, тире и скобки */
-const shortName = t => t.split(/: | — | \(/)[0];
 function included(m) {
   const sd = m.hall?.kind === 'women' || m.hall?.kind === 'men' ? m.hall.kind : side();
-  const list = (DATA.INCLUDED.byClub[m.clubId]?.inMembership || []).filter(x => (x.side === 'both' || x.side === sd) && !(sd === 'men' && /только для женщин/i.test(x.name))).map(x => shortName(x.name));
+  const list = includedNames(m.clubId, sd);
   if (!list.length) return '';
   const SHOW = 8, rest = list.length - SHOW;
   const li = t => html`<li>${icon('check')}<span>${t}</span></li>`;

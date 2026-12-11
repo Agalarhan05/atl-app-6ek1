@@ -1,7 +1,7 @@
 // «Сегодня» — главный экран. Выбрано направление «Обложка»: кадр клуба, состояние плакатным набором, под ним лента дня.
 // (Сравнивались три направления: «Карта», «Лента дня», «Обложка» — снимки в state/357-app/shots/home-a|b|c.png.)
 import { html, raw, icon, bind, defineScreen, nav, $, photo, rise, haptic, cap, weekday, fmtDate, relDay, money, odometer, num, nPlural, DAYS, iso } from '../ui.js';
-import { DATA, myClub, side, sideWord, membership, upcoming, priceFrom, clubHero, singlesFor, rhythm, store, wdOf, today, club } from '../model.js';
+import { DATA, myClub, side, sideWord, membership, upcoming, priceFrom, clubHero, singlesFor, rhythm, store, wdOf, today, club, includedNames } from '../model.js';
 import { dayRibbon, weekStrip, memberCard, weekRhythm, statusWords } from '../widgets.js';
 import { openAsk } from './ask.js';
 import { openPass } from './pass.js';
@@ -41,12 +41,13 @@ function bookingRows() {
 /* карта абонемента; когда от человека нужно действие (продлить, разморозить), оно живёт в самой карте, а не отдельной плашкой */
 function cardBlock(m) {
   const cta = m.state === 'frozen' ? ['unfreeze', 'Разморозить', `До ${fmtDate(m.frozen.to)} срок не идёт`]
-    : m.state === 'soon' ? ['renew', 'Продлить', 'Новые дни прибавятся к оставшимся']
+    : m.state === 'soon' ? ['renew', 'Продлить', 'Новые дни прибавятся к оставшимся']
     : m.state === 'expired' ? ['renew', 'Продлить', 'Пропуск заработает сразу после оплаты'] : null;
   return html`<div class="wrap hC-card rise ${cta ? 'has-cta' : ''}">${memberCard({ compact: true })}${cta ? html`<button class="mcta is-${m.state}" data-act="${cta[0]}"><span>${cta[2]}</span><b>${cta[1]}${icon('chev')}</b></button>` : ''}</div>`;
 }
 function actions(m) {
-  const items = [['renew', 'card', 'Продлить'], ['freeze', 'snow', m.state === 'frozen' || m.freezePlanned ? 'Заморозка' : 'Заморозить'], ['guest', 'ticket', 'Гость'], ['train', 'dumbbell', 'Тренер']];
+  // «Продлить» здесь нет: повод заплатить появляется в карте абонемента за две недели до конца срока
+  const items = [['freeze', 'snow', m.state === 'frozen' || m.freezePlanned ? 'Заморозка' : 'Заморозить'], ['guest', 'ticket', 'Гость'], ['train', 'dumbbell', 'Тренер'], ['club', 'pin', 'Клуб']];
   return html`<div class="acts">${items.map(([a, ic, l]) => html`<button class="act" data-act="${a}">${icon(ic)}<span>${l}</span></button>`)}</div>`;
 }
 function news() {
@@ -69,7 +70,7 @@ function member(c, st, m) {
     ${urgent ? [cardBlock(m), day] : [day, cardBlock(m)]}
     <div class="wrap rise hm-ask">${askBar(m)}</div>
     <div class="rise">${bookingRows()}</div>
-    <section class="sec rise"><div class="sec-h"><h2>Ритм недели</h2>${r.streak > 1 ? html`<button class="more" data-act="stats">${nPlural(r.streak, ['неделя', 'недели', 'недель'])} подряд</button>` : ''}</div>${weekRhythm()}</section>
+    ${m.state === 'frozen' ? '' : html`<section class="sec rise"><div class="sec-h"><h2>Ритм недели</h2>${r.streak > 1 ? html`<button class="more" data-act="stats">${nPlural(r.streak, ['неделя', 'недели', 'недель'])} подряд</button>` : ''}</div>${weekRhythm()}</section>`}
     <div class="sec rise">${actions(m)}</div>
     ${news()}
   </div>`;
@@ -78,7 +79,7 @@ function member(c, st, m) {
 /* человек без абонемента: витрина с одной жёлтой кнопкой */
 function guest(c, st) {
   const pf = priceFrom(c.id), sg = singlesFor(c.id), single = sg.find(s => /выходн/i.test(s.priceNote || '') === (wdOf(new Date()) >= 6)) || sg[0];
-  const inc = (DATA.INCLUDED.byClub[c.id]?.inMembership || []).filter(x => (x.side === 'both' || x.side === side()) && !(side() === 'men' && /только для женщин/i.test(x.name))).slice(0, 6);
+  const inc = includedNames(c.id), INC = 6;
   const sp = store.get().flags.single, paid = sp && sp.date === today();
   const el = html`<div class="scroll home">
     ${hero(c, st)}
@@ -92,7 +93,7 @@ function guest(c, st) {
     </section>
     <section class="sec rise"><div class="sec-h"><h2>Сегодня в зале</h2></div>${dayRibbon(c.id)}${c.sharedHall ? weekStrip(c.id) : ''}</section>
     <div class="wrap rise hm-ask">${askBar(null)}</div>
-    ${inc.length ? html`<section class="sec rise"><div class="sec-h"><h2>Входит в абонемент</h2></div><ul class="hm-inc">${inc.map(x => html`<li>${icon('check')}<span>${x.name.split(/: | — | \(/)[0]}</span></li>`)}</ul></section>` : ''}
+    ${inc.length ? html`<section class="sec rise"><div class="sec-h"><h2>Входит в абонемент</h2></div><ul class="hm-inc">${inc.slice(0, INC).map(x => html`<li>${icon('check')}<span>${x}</span></li>`)}</ul>${inc.length > INC ? html`<button class="more hm-inc-more" data-act="incmore">Ещё ${inc.length - INC}</button>` : ''}</section>` : ''}
     ${clubsStrip(c)}
     ${news()}
   </div>`;
@@ -110,6 +111,7 @@ const handlers = {
   renew: el => openBuy({ renew: true }, el),
   buy: el => openBuy({}, el),
   single: el => openBuy({ single: true }, el),
+  incmore: el => { haptic('light'); const ul = el.previousElementSibling; ul.append(...includedNames(myClub().id).slice(6).map(x => html`<li>${icon('check')}<span>${x}</span></li>`)); el.remove(); },
   freeze: () => openFreeze(),
   unfreeze: () => openFreeze(),
   guest: () => openGuest(),

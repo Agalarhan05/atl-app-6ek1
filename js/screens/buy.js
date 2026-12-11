@@ -1,10 +1,11 @@
 // Покупка и продление абонемента целиком в приложении: клуб → срок → «потяните, чтобы оплатить» → готовый абонемент и чек.
 import { html, raw, icon, bind, $, $$, defineScreen, nav, backHooks, page, openSheet, haptic, odometer, money, num, fmtDate, addDays, iso, toDate, nPlural, DAYS, segmented, toast, wait, cap, weekday, hm, plural } from '../ui.js';
-import { DATA, store, side, sideWord, hallLabel, club, myClub, hallOf, tariffsFor, singlesFor, tariff, membership, buy, renew, buySingle, addMonths, today, wdOf, me } from '../model.js';
+import { DATA, store, side, sideWord, hallLabel, club, myClub, hallOf, tariffsFor, singlesFor, tariff, membership, buy, renew, buySingle, addMonths, today, wdOf, me, includedNames } from '../model.js';
 import { openPass } from './pass.js';
 
 const MON = ['месяц', 'месяца', 'месяцев'];
 const methodName = id => (id === 'sbp' ? 'СБП' : id === 'card' ? 'Банковская карта' : (c => (c ? `${c.brand} •• ${c.last4}` : 'СБП'))(store.get().cards.find(x => x.id === id)));
+const NBSP = '\u00A0';
 const lowerList = a => a.map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(', ');
 const isDay = t => /дневн/i.test(t.title);
 
@@ -59,13 +60,14 @@ defineScreen('buy', {
       $('[data-daywrap]', body).replaceChildren(hasDay ? html`<button class="buy-day" data-day><span><b>Дневной</b><em>Посещение до 16:00</em></span><i class="switch ${st.day ? 'is-on' : ''}"></i></button>` : '');
       // что получаете
       const p = st.single ? null : period(t);
-      const rows = st.single ? [['Когда', 'Сегодня', ''], ['В клубе', lowerList(c.zones.slice(0, 5)), 'wrap']]
+      const inc = includedNames(st.clubId), incLine = lowerList(inc.slice(0, 5)) + (inc.length > 5 ? ` и${NBSP}ещё${NBSP}${inc.length - 5}` : '');
+      const rows = st.single ? [['Когда', 'Сегодня', ''], ['В клубе', incLine, 'wrap']]
         : [[renewing ? 'Новый срок' : 'Срок', `${fmtDate(p.from, { short: true, year: true })} — ${fmtDate(p.to, { short: true, year: true })}`, renewing ? '' : 'start'],
           ['Заморозка', t.freezeDays ? nPlural(t.freezeDays, DAYS) : 'Не входит', ''],
           ['Гостевые визиты', t.guestVisits ? String(t.guestVisits) : 'Не входят', ''],
           ['Бонусные коктейли', t.cocktails ? String(t.cocktails) : 'Не входят', ''],
-          ['В клубе', lowerList(c.zones.slice(0, 5)), 'wrap']];
-      $('[data-rows]', body).replaceChildren(...rows.map(([k, v, kind]) => html`<${raw(kind === 'start' ? 'button' : 'div')} class="row buy-row" ${raw(kind === 'start' ? 'data-start' : '')}><span class="row-s buy-k">${k}</span><span class="buy-v ${kind === 'wrap' ? 'is-wrap' : ''}">${v}</span>${kind === 'start' ? icon('chev') : ''}</${raw(kind === 'start' ? 'button' : 'div')}>`));
+          ['В клубе', incLine, 'wrap']];
+      $('[data-rows]', body).replaceChildren(...rows.map(([k, v, kind]) => html`<${raw(kind ? 'button' : 'div')} class="row buy-row" ${raw(kind === 'start' ? 'data-start' : kind === 'wrap' ? 'data-inc' : '')}><span class="row-s buy-k">${k}</span><span class="buy-v ${kind === 'wrap' ? 'is-wrap' : ''}">${v}</span>${kind === 'start' ? icon('chev') : ''}</${raw(kind ? 'button' : 'div')}>`));
       // разовое
       const sg = singlesFor(st.clubId);
       $('[data-singlewrap]', body).replaceChildren(!renewing && sg.length ? html`<button class="buy-single ${st.single ? 'is-on' : ''}" data-single><span>Разовое посещение</span><b class="t-num">${money((sg.find(s => /выходн/i.test(s.priceNote || '') === (wdOf(new Date()) >= 6)) || sg[0]).price)}</b></button>` : '');
@@ -73,6 +75,7 @@ defineScreen('buy', {
     body.addEventListener('click', e => {
       const term = e.target.closest('.buy-term'), day = e.target.closest('[data-day]'), single = e.target.closest('[data-single]'), start = e.target.closest('[data-start]');
       if (term) { st.months = +term.dataset.m; st.single = false; haptic('select'); update(); }
+      else if (e.target.closest('[data-inc]')) { haptic('light'); openSheet({ title: 'Входит в абонемент', sub: club(st.clubId).short, body: html`<ul class="buy-inc">${includedNames(st.clubId).map(x => html`<li>${icon('check')}<span>${x}</span></li>`)}</ul>` }); }
       else if (day) { st.day = !st.day; haptic('select'); update(); }
       else if (single) { st.single = !st.single; haptic('select'); update(); }
       else if (start) pickStart(st, () => update());

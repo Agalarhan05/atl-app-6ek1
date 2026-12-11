@@ -108,3 +108,7 @@
 .bkp-acts .row{min-height:56px}
 .bkp-note{margin-top:16px;font-size:13px;color:var(--faint)}
 .bkp{padding-bottom:calc(var(--sab) + 28px)}
+
+.tr-d{background:var(--s1)}
+.tr-d.is-on{background:var(--bone)}
+.tr-end.is-few{color:var(--y)}

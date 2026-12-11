@@ -70,7 +70,7 @@ export function memberCard({ compact = false } = {}) {
 export function weekRhythm() {
   const r = rhythm();
   const left = Math.max(0, r.goal - r.count);
-  const msg = r.total === 0 ? 'Первая тренировка откроет счёт' : left === 0 ? 'Норма недели выполнена' : `${left === 1 ? 'Ещё одна тренировка' : 'Ещё ' + left + ' тренировки'} до нормы недели`;
+  const msg = r.total === 0 ? 'Первая тренировка откроет счёт' : left === 0 ? 'Норма недели выполнена' : `${left === 1 ? 'Ещё одна тренировка' : 'Ещё ' + left + ' тренировки'} до нормы недели`;
   return html`<button class="rh" data-act="stats">
     <span class="rh-days">${r.week.map(d => html`<span class="rh-d ${d.on ? 'is-on' : ''} ${d.today ? 'is-today' : ''} ${d.future ? 'is-future' : ''}"><i>${d.on ? icon('check') : ''}</i><em>${weekday(d.date, true)}</em></span>`)}</span>
     <span class="rh-row"><span class="rh-msg">${msg}</span>${icon('chev')}</span>

@@ -48,6 +48,10 @@ export const dayOwner = (clubId, d = new Date()) => { const c = club(clubId); if
 export const sideWord = (sd, form = 'adj') => ({ adj: { men: 'мужской', women: 'женский' }, day: { men: 'Мужской день', women: 'Женский день' }, days: { men: 'Мужские дни', women: 'Женские дни' }, hall: { men: 'Мужской зал', women: 'Женский зал' } }[form][sd]);
 /** подпись зала на карте абонемента: «Мужской зал» для отдельного зала, «Мужские дни» для общего */
 export const hallLabel = (clubId, sd = side()) => sideWord(sd, club(clubId).sharedHall ? 'days' : 'hall');
+/** Что входит в абонемент: короткие имена, один перечень для всех экранов (главная, покупка, абонемент) */
+export const includedNames = (clubId, sd = side()) => (DATA.INCLUDED.byClub[clubId]?.inMembership || [])
+  .filter(x => (x.side === 'both' || x.side === sd) && !(sd === 'men' && /только для женщин/i.test(x.name)))
+  .map(x => x.name.split(/: | — | \(/)[0]);
 /** фото клуба только своей стороны (мужские и женские кадры не смешиваются) */
 export const clubPhotos = (clubId, sd = side()) => club(clubId).photos.filter(p => p.side === sd || p.side === 'neutral');
 export const clubHero = (clubId, sd = side()) => club(clubId).hero?.[sd] || clubPhotos(clubId, sd)[0]?.src;
@@ -126,8 +130,10 @@ export function buy({ tariffId, start = today(), method = S().payMethod }) {
 export function renew({ tariffId, method = S().payMethod }) {
   const t = tariff(tariffId); let payment;
   store.set(s => {
-    const m = s.membership, base = m && daysBetween(today(), m.end) > 0 ? m.end : today();
-    s.membership = { ...(m || {}), id: m?.id || uid('m'), tariffId, clubId: t.clubId, hallId: t.hallId, title: m && daysBetween(today(), m.end) > 0 ? 'Продлён' : t.title, months: t.months, price: t.price, start: m && daysBetween(today(), m.end) > 0 ? m.start : today(), end: iso(addMonths(base, t.months)), freezeLeft: (m?.freezeLeft || 0) + (t.freezeDays || 0), freezeTotal: (m?.freezeLeft || 0) + (t.freezeDays || 0), guestLeft: (m?.guestLeft || 0) + (t.guestVisits || 0), guestTotal: (m?.guestLeft || 0) + (t.guestVisits || 0), cocktailsLeft: (m?.cocktailsLeft || 0) + (t.cocktails || 0), cocktailsTotal: (m?.cocktailsLeft || 0) + (t.cocktails || 0), frozen: m?.frozen || null, log: [...(m?.log || []), { t: today(), what: 'Продлён' }] };
+    const m = s.membership, live = !!m && daysBetween(today(), m.end) > 0, base = live ? m.end : today();
+    const months = (live ? m.months || 0 : 0) + t.months;
+    const monWord = n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'месяц' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'месяца' : 'месяцев'}`;
+    s.membership = { ...(m || {}), id: m?.id || uid('m'), tariffId, clubId: t.clubId, hallId: t.hallId, title: live ? monWord(months) : t.title, months, price: t.price, start: m && daysBetween(today(), m.end) > 0 ? m.start : today(), end: iso(addMonths(base, t.months)), freezeLeft: (m?.freezeLeft || 0) + (t.freezeDays || 0), freezeTotal: (m?.freezeLeft || 0) + (t.freezeDays || 0), guestLeft: (m?.guestLeft || 0) + (t.guestVisits || 0), guestTotal: (m?.guestLeft || 0) + (t.guestVisits || 0), cocktailsLeft: (m?.cocktailsLeft || 0) + (t.cocktails || 0), cocktailsTotal: (m?.cocktailsLeft || 0) + (t.cocktails || 0), carry: { freeze: m?.freezeLeft || 0, guest: m?.guestLeft || 0, cocktails: m?.cocktailsLeft || 0 }, frozen: m?.frozen || null, log: [...(m?.log || []), { t: today(), what: 'Продлён' }] };
     s.payMethod = method;
     payment = pay(s, { title: `Продление, ${t.title.toLowerCase()}`, sub: club(t.clubId).short, amount: t.price, method });
   });
@@ -199,7 +205,7 @@ export function cancelGuest(id) { store.set(s => { const g = s.guests.find(x => 
 /* ───────── пропуск ───────── */
 /** Шестизначный код, меняется каждые 30 секунд, считается на телефоне — сеть не нужна */
 export const passCode = (t = Date.now()) => String(100000 + (hash(S().secret + Math.floor(t / 30000)) % 900000));
-export const passPayload = (t = Date.now()) => `ATL1:${S().secret}:${passCode(t)}`;
+export const passPayload = (t = Date.now()) => `ATLETICA-PASS:1:${S().clubId || ''}:${S().secret}:${passCode(t)}:${Math.floor(t / 30000)}`;
 
 /* ───────── вход и перемотка для показа ───────── */
 export function signIn(user) { store.set(s => { s.user = { ...user }; }); }
@@ -224,7 +230,7 @@ export function demo(preset) {
   if (preset === 'fresh') return store.reset({ ...base, membership: mk(new Date()), payments: payOf(new Date()) });
   const t = new Date();
   if (preset === 'regular' || preset === 'frozen') {
-    const start = addDays(t, -243), m = mk(start, { guestLeft: t12.guestVisits - 3, cocktailsLeft: t12.cocktails - 8, freezeLeft: t12.freezeDays - 14, log: [{ t: iso(start), what: 'Куплен' }, { t: iso(addDays(t, -120)), what: 'Заморозка на 14 дн.' }] });
+    const start = addDays(t, -243), m = mk(start, { guestLeft: t12.guestVisits - 1, cocktailsLeft: t12.cocktails - 8, freezeLeft: t12.freezeDays - 14, log: [{ t: iso(start), what: 'Куплен' }, { t: iso(addDays(t, -120)), what: 'Заморозка на 14 дн.' }] });
     m.end = iso(addDays(m.end, 14));
     if (preset === 'frozen') { m.frozen = { from: iso(addDays(t, -3)), days: 10, to: iso(addDays(t, 7)) }; m.end = iso(addDays(m.end, 10)); m.freezeLeft -= 10; }
     const visits = demoVisits(243).filter(v => preset !== 'frozen' || daysBetween(v.t, t) > 3);

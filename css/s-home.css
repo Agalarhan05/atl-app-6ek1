@@ -11,7 +11,7 @@
 .rb.is-in .rb-b{transform:scaleY(1)}
 .rb-b.is-past{background:var(--s3)}
 .rb-b.is-now{background:var(--y)}
-.rb-b.is-best{background:rgba(244,240,234,.3);box-shadow:0 5px 0 -3px var(--y)}
+.rb-b.is-best{background:rgba(244,240,234,.3)}
 .rb-bars.is-scrub .rb-b{opacity:.35}
 .rb-bars.is-scrub .rb-b.is-pick{opacity:1;background:var(--fg)}
 .rb-axis{display:flex;gap:3px;margin-top:8px;font-size:11px;font-weight:600;color:var(--faint);font-variant-numeric:tabular-nums}
@@ -145,3 +145,12 @@
 .hm-inc li:first-child{border-top:1px solid var(--line)}
 .hm-inc svg{width:18px;height:18px;flex:none;color:var(--y);stroke-width:2.2;margin-top:1px}
 .rh-row svg{width:18px;height:18px;color:var(--faint);flex:none}
+
+.hm-inc-more{display:block;margin:14px var(--pad) 0}
+.hC-card + .hm-ask,.hm-ask{margin-top:14px}
+.askbar-ex{color:var(--mute)}
+/* карта абонемента везде одна: число и даты, без шкалы (шкала срока живёт на экране абонемента) */
+.mcard .meter{display:none}
+.mcard-num{margin-bottom:22px}
+.mcard.is-compact .mcard-num{margin-bottom:18px}
+.mcard-num b{letter-spacing:-.03em}

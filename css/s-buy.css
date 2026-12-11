@@ -86,9 +86,9 @@
 .ok-card{background:var(--y);color:var(--on-y);transform-origin:0 0;will-change:transform}
 .ok-in{display:flex;flex-direction:column;padding:20px 20px 18px;opacity:0;transform:translateY(10px);transition:opacity 420ms ease,transform 620ms var(--e-out)}
 .ok-in.is-on{opacity:1;transform:none}
-.ok-in .mcard-num{margin:34px 0 16px}
-.ok-in .mcard-num b{font-size:84px;line-height:.86;font-weight:800;letter-spacing:-.045em}
-.ok-in .meter{height:3px;margin-bottom:12px}
+.ok-in .mcard-num{margin:34px 0 26px}
+.ok-in .mcard-num b{font-size:84px;line-height:.86;font-weight:800;letter-spacing:-.03em}
+.ok-in .meter{display:none}
 .ok-in .meter i{transition-duration:1200ms}
 .ok-title,.ok-sub,.ok-rc,.ok-foot{opacity:0;transform:translateY(16px);transition:opacity 420ms ease,transform 640ms var(--e-out)}
 .ok.is-done .ok-title,.ok.is-done .ok-sub,.ok.is-done .ok-rc,.ok.is-done .ok-foot{opacity:1;transform:none}
@@ -127,3 +127,8 @@
 .ok-inc span{color:var(--mute)}
 .ok-inc b{font-weight:700}
 .is-dim .buy-term{opacity:.42;transition:opacity var(--t-base)}
+
+.buy-row[data-inc]{text-align:left;width:100%}
+.buy-inc{padding:0 var(--pad) 20px}
+.buy-inc li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35}
+.buy-inc li svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--y)}
