@@ -434,7 +434,7 @@ export function odometer(el, value, { from0 = false, dur = 800 } = {}) {
   const shape = s => s.replace(/\d/g, '0');
   if (prev == null || shape(prev) !== shape(str)) {
     el.replaceChildren(...[...str].map((ch, i) => {
-      if (!/\d/.test(ch)) { const s = document.createElement('span'); s.className = 'odo-s'; s.textContent = ch === ' ' ? ' ' : ch; return s; }
+      if (!/\d/.test(ch)) { const s = document.createElement('span'); const sp = /\s/.test(ch); s.className = 'odo-s' + (sp ? ' odo-sp' : ''); s.textContent = sp ? '' : ch; return s; }
       const d = document.createElement('span'); d.className = 'odo-d';
       const col = document.createElement('span');
       col.innerHTML = '0123456789'.split('').map(n => `<b>${n}</b>`).join('');
@@ -445,9 +445,23 @@ export function odometer(el, value, { from0 = false, dur = 800 } = {}) {
     if (from0) requestAnimationFrame(() => requestAnimationFrame(() => setDigits(el, str)));
   } else setDigits(el, str);
   el.dataset.v = str; el.setAttribute('aria-label', str);
+  fitDigits(el, str, 0);
   return el;
 }
 function setDigits(el, str) { const cols = $$('.odo-d>span', el); let k = 0; [...str].forEach(ch => { if (/\d/.test(ch)) { cols[k].style.transform = `translateY(-${+ch * 10}%)`; k++; } }); }
+/* Цифры пропорциональные: ширина каждого разряда равна ширине его текущей цифры, поэтому после «1» нет дыры.
+   Мерить можно только в документе и после загрузки шрифта, поэтому до тех пор повторяем на следующих кадрах. */
+function fitDigits(el, str, tries) {
+  if (el.dataset.v !== str) return;
+  const ds = $$('.odo-d', el);
+  const em = el.isConnected ? parseFloat(getComputedStyle(el).fontSize) : 0;
+  const w0 = em && ds[0] ? ds[0].firstChild.children[0].offsetWidth : 0;
+  const sc = (w0 && el.offsetHeight && el.getBoundingClientRect().height / el.offsetHeight) || 1;   // экран может быть уменьшен переходом
+  if (!em || !w0) { if (tries < 90) requestAnimationFrame(() => fitDigits(el, str, tries + 1)); return; }
+  let k = 0;
+  [...str].forEach(ch => { if (!/\d/.test(ch)) return; const d = ds[k++]; d.style.width = (d.firstChild.children[+ch].getBoundingClientRect().width / sc / em).toFixed(3) + 'em'; });
+  if (!el.dataset.fit) { el.dataset.fit = '1'; document.fonts?.ready.then(() => { el.dataset.fit = '2'; fitDigits(el, el.dataset.v, 0); }); }
+}
 /** Досчёт числа: countUp(el, 214, {dur, fmt}) */
 export function countUp(el, to, { from = 0, dur = 900, fmt = n => String(Math.round(n)) } = {}) {
   const t0 = performance.now();

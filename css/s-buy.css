@@ -2,13 +2,14 @@
 .buy{padding-top:18px}
 .buy-renew{padding-top:0;margin-top:-6px;max-width:none}
 .buy-hall{margin-top:12px;font-size:13px;color:var(--mute);min-height:36px;line-height:1.35}
+.buy-hall span{display:block}
 .buy-terms{display:flex;gap:6px;margin-top:14px}
 .buy-term{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 12px 11px;background:var(--s1);color:var(--mute);
   border-radius:var(--r);transition:background-color var(--t-fast),color var(--t-fast),transform var(--t-tap) var(--e-out)}
 .buy-term b{font-size:30px;line-height:1;color:var(--fg);transition:color var(--t-fast)}
 .buy-term span{font-size:12px;font-weight:700}
-.buy-term.is-on{background:var(--y);color:var(--on-y)}
-.buy-term.is-on b{color:var(--on-y)}
+.buy-term.is-on{background:var(--bone);color:var(--on-bone)}
+.buy-term.is-on b{color:var(--on-bone)}
 .buy-term.is-pressed{transform:scale(.96)}
 .buy-price{margin-top:30px}
 .buy-price-l{font-size:14px;font-weight:700;color:var(--mute)}
@@ -25,7 +26,8 @@
 .buy-row svg{width:18px;height:18px;color:var(--faint);flex:none}
 .buy-k{flex:none;margin:0;font-size:14px}
 .buy-v{margin-left:auto;font-size:15px;font-weight:700;text-align:right;white-space:nowrap}
-.buy-v.is-wrap{white-space:normal;font-weight:600;font-size:14px;max-width:62%}
+.buy-row:has(.is-wrap){flex-direction:column;align-items:flex-start;gap:4px;padding-top:14px;padding-bottom:16px}
+.buy-v.is-wrap{margin-left:0;text-align:left;white-space:normal;font-weight:600;font-size:14px;line-height:1.4}
 .buy-single-w{margin-top:20px}
 .buy-single{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 16px;font-size:15px;font-weight:700;
   box-shadow:inset 0 0 0 1px var(--line2);border-radius:var(--r);transition:background-color var(--t-fast),color var(--t-fast)}
@@ -38,8 +40,8 @@
 .start-d em{font-style:normal;font-size:11px;font-weight:700}
 .start-d b{font-size:24px;color:var(--fg);line-height:1}
 .start-d span{font-size:11px;font-weight:600}
-.start-d.is-on{background:var(--y);color:var(--on-y)}
-.start-d.is-on b{color:var(--on-y)}
+.start-d.is-on{background:var(--bone);color:var(--on-bone)}
+.start-d.is-on b{color:var(--on-bone)}
 
 /* оплата */
 .pay{padding:2px 0 6px}
@@ -49,9 +51,10 @@
 .pay-what{padding:10px var(--pad) 20px;font-size:15px;font-weight:600;line-height:1.4}
 .pay-what span{color:var(--mute)}
 .pay-m{background:transparent}
-.pay-radio{flex:none;width:22px;height:22px;box-shadow:inset 0 0 0 1.5px var(--line2);border-radius:var(--r);position:relative;transition:background-color var(--t-fast),box-shadow var(--t-fast)}
-.pay-m.is-on .pay-radio{background:var(--y);box-shadow:none}
-.pay-m.is-on .pay-radio::after{content:"";position:absolute;left:6px;top:6px;width:10px;height:10px;background:var(--on-y);border-radius:1px}
+.pay-check{flex:none;width:24px;height:24px;color:var(--fg);opacity:0;transform:scale(.7);transition:opacity var(--t-fast),transform var(--t-base) var(--e-out)}
+.pay-check svg{width:24px;height:24px;stroke-width:2.2}
+.pay-m.is-on .pay-check{opacity:1;transform:none}
+.pay-m:not(.is-on) .row-t{color:var(--mute)}
 .pay-demo{padding:14px var(--pad) 4px;font-size:12px;font-weight:600;color:var(--faint)}
 .slide{position:relative;height:64px;background:var(--s3);border-radius:var(--r);overflow:hidden;touch-action:none}
 .slide-fill{position:absolute;inset:0;background:var(--y);transform-origin:0 50%;transform:scaleX(.17)}
@@ -116,3 +119,11 @@
 .rc-rows span{color:var(--bone-mute);font-weight:600}
 .rc-rows b{font-weight:700;text-align:right}
 .rc-note{margin-top:14px;font-size:12px;line-height:1.4;color:var(--bone-mute)}
+.ok-rc-demo{display:block;margin-top:10px;padding-top:10px;border-top:1px dashed var(--bone-line);font-size:12px;font-weight:600;color:var(--bone-mute)}
+.ok-inc{margin-top:22px;opacity:0;transform:translateY(16px);transition:opacity 420ms ease 220ms,transform 640ms var(--e-out) 220ms}
+.ok.is-done .ok-inc{opacity:1;transform:none}
+.ok-inc div{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ok-inc div:first-child{border-top:1px solid var(--line)}
+.ok-inc span{color:var(--mute)}
+.ok-inc b{font-weight:700}
+.is-dim .buy-term{opacity:.42;transition:opacity var(--t-base)}

@@ -24,6 +24,8 @@ function expParts(e) {
   return m ? { big: m[1], word: `${m[2]} стажа` } : { text: e };
 }
 /** Портрет с ленивой загрузкой и плавным проявлением (тот же облик, что photo()) */
+/* «Фитнес-директор; Старший тренер» из данных → «Фитнес-директор, старший тренер» */
+const listLine = s => s.split(/;\s*/).map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(', ');
 const portrait = (t, cls, { lazy = true, shade = false } = {}) => t.photo
   ? html`<div class="ph ${cls}"><img src="${t.photo}" alt="${t.name}" ${raw(lazy ? 'loading="lazy"' : 'fetchpriority="high"')} decoding="async" onload="this.classList.add('is-in')" onerror="this.remove()">${shade ? raw('<div class="shade"></div>') : ''}</div>`
   : html`<div class="ph ${cls} tl-noph"><span>${t.name.charAt(0)}</span>${shade ? raw('<div class="shade"></div>') : ''}</div>`;
@@ -38,7 +40,7 @@ function heroItem(t) {
     ${portrait(t, 'tl-hero-ph', { lazy: false, shade: true })}
     <span class="tl-hero-txt">
       ${posterName(t.name)}
-      ${t.role ? html`<span class="tl-hero-role">${t.role}</span>` : ''}
+      ${t.role ? html`<span class="tl-hero-role">${listLine(t.role)}</span>` : ''}
       ${t.experience ? html`<span class="tl-hero-exp">${t.experience}</span>` : ''}
     </span></button>`;
 }
@@ -47,7 +49,7 @@ function rowItem(t) {
     ${portrait(t, 'tl-row-ph')}
     <span class="tl-row-main">
       <span class="tl-row-n">${t.name}</span>
-      ${t.role ? html`<span class="tl-row-r">${t.role}</span>` : ''}
+      ${t.role ? html`<span class="tl-row-r">${listLine(t.role)}</span>` : ''}
       ${t.experience ? html`<span class="tl-row-e">${t.experience}</span>` : ''}
     </span></button>`;
 }
@@ -112,8 +114,8 @@ defineScreen('trainer', {
       </header>
       <div class="trp-intro wrap rise">
         ${e ? html`<div class="trp-exp">${e.big ? html`<b class="t-num">${e.big}</b><span>${e.word}</span>` : html`<span class="trp-exp-t">${e.text}</span>`}</div>` : ''}
-        ${t.role ? html`<p class="trp-role">${t.role}</p>` : ''}
-        ${t.titles ? html`<p class="trp-titles">${t.titles}</p>` : ''}
+        ${t.role ? html`<p class="trp-role">${listLine(t.role)}</p>` : ''}
+        ${t.titles ? html`<p class="trp-titles">${listLine(t.titles)}</p>` : ''}
       </div>
       ${bk ? html`<div class="rows trp-bk rise"><button class="row" data-act="booking" data-id="${bk.id}"><span class="row-ic y">${icon('calendar')}</span><span class="row-main"><span class="row-t">${cap(whenWords(bk.date, bk.time))}</span><span class="row-s">Вы записаны на персональную</span></span><span class="row-end">${icon('chev')}</span></button></div>` : ''}
       ${t.about ? html`<section class="sec rise"><div class="sec-h"><h2>О себе</h2></div><p class="trp-about">${t.about}</p></section>` : ''}
@@ -165,7 +167,7 @@ export function openBooking(trainerId) {
 
   const body = html`<div class="pt">
     <div class="pt-days">${days.map(x => html`<button class="pt-day ${x.open ? '' : 'is-closed'} ${x.open && !x.free ? 'is-full' : ''} ${x.date === sel ? 'is-on' : ''} ${x === days[0] ? 'is-today' : ''}" data-act="day" data-d="${x.date}">
-      <span class="pt-wd">${x === days[0] ? 'сег' : weekday(x.d, true)}</span><b class="t-num">${x.d.getDate()}</b><span class="pt-mo">${fmtDate(x.d, { short: true }).split(' ')[1]}</span></button>`)}</div>
+      <span class="pt-wd">${weekday(x.d, true)}</span><b class="t-num">${x.d.getDate()}</b><span class="pt-mo">${fmtDate(x.d, { short: true }).split(' ')[1]}</span></button>`)}</div>
     <div class="pt-slot"></div>
   </div>`;
   const foot = html`<div class="pt-foot"><p class="pt-note pt-note-f">${icon('info')}<span>Стоимость подтвердит тренер. Оплата в клубе</span></p><button class="btn y" data-act="go" disabled>Выберите время</button></div>`;

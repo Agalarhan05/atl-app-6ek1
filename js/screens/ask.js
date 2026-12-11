@@ -96,7 +96,8 @@ function answer(q) {
   const words = t.trim().split(' ').length;
   if (has(/ (привет|здравств\S*|добрый|доброе|доброго|салам|ассалам\S*|салам алейкум) /) && words < 6) return aHello();
   if (has(/спасиб|благодар/) && words < 6) return aThanks();
-  if (has(/ не работает| сломал| сломан|грязн|жалоб|ужасн|хамят|нагруб|нет горяч|холодная вода/)) return aHuman(t, true);
+  if (has(/ не работает| сломал| сломан|грязн|жалоб|жалов|претензи|недовол|ужасн|хамят|хамств|нагруб|нет горяч|холодная вода|верните деньги|вернуть деньги/)) return aHuman(t, true);
+  if (has(/нейросет|искусственн| ии |робот| бот |chatgpt|gpt|кто ты|ты кто|ты человек|ты живой|с кем я/)) return aWho();
   if (has(/оператор|живой|человек|администратор|менеджер|позвон|связаться|номер клуба|телефон клуба|whatsapp|ватсап|вотсап/)) return aHuman(t);
   if (has(/разморо|отмени\S* замороз/)) return aUnfreeze();
   if (has(/заморо|заморож|пауз|приостанов|в отпуск|уезжаю/)) return aFreeze(t);
@@ -120,6 +121,7 @@ function answer(q) {
 }
 
 function aHello() { const n = me()?.name; return { text: `Здравствуйте${n ? ', ' + n : ''}. Чем помочь?`, chips: starters().slice(0, 3) }; }
+function aWho() { return { text: 'Я онлайн-помощник Atletica: отвечаю на вопросы о клубе и помогаю с абонементом. Если нужен человек, покажу, как связаться с администратором.', chips: starters().slice(0, 3) }; }
 function aThanks() { return { text: 'Пожалуйста. Если понадобится что-то ещё, пишите.', chips: starters().slice(0, 3) }; }
 function aUnknown() { return { text: 'Этого я пока не знаю. Могу помочь с этим:', k: 'menu', d: { items: starters().slice(0, 4), clubId: myClub().id } }; }
 function aHuman(t, complaint = false) {
@@ -253,7 +255,7 @@ function aIncluded(t) {
   if (wanted.length || unknown) {
     const hitIn = IN.filter(x => wanted.some(re => re.test(x.name.toLowerCase())));
     const hitPaid = PAID.filter(x => wanted.some(re => re.test(x.name.toLowerCase())));
-    if (unknown || (!hitIn.length && !hitPaid.length)) return { text: 'Этого нет в моих данных о клубе, поэтому не буду гадать. Быстрее всего уточнить у администратора по телефону.', k: 'human', d: { clubId: id } };
+    if (unknown || (!hitIn.length && !hitPaid.length)) return { text: 'Про это точно не скажу, поэтому не буду гадать. Быстрее всего уточнить у администратора по телефону.', k: 'human', d: { clubId: id } };
     const items = [...hitIn.map(x => ({ n: short(x.name), s: rest(x.name), v: 'В абонементе' })), ...hitPaid.map(x => ({ n: short(x.name), s: x.priceNote || '', v: 'Отдельно' }))];
     return { text: hitIn.length ? `Да, ${hallWhere(id, sd)} это есть, и это входит в абонемент.` : `Это есть ${hallWhere(id, sd)}, но оплачивается отдельно.`, k: 'incl', d: { clubId: id, items }, chips: ['Что входит в абонемент', 'Сколько стоит абонемент'] };
   }
@@ -322,7 +324,7 @@ const CARDS = {
     const sub = x => [x.freezeDays ? `заморозка ${nPlural(x.freezeDays, DAYS)}` : '', x.guestVisits ? nPlural(x.guestVisits, ['гостевой визит', 'гостевых', 'гостевых']) : ''].filter(Boolean).join(' · ');
     return card({ head: hallName(d.clubId, d.sd),
       rows: main.map(x => ({ t: x.title, s: sub(x), v: money(x.price) })),
-      note: day.length ? `Есть дневные абонементы с 7:00 до 16:00: ${listAnd(day.map(x => `${x.months === 12 ? 'на год' : x.months === 1 ? 'на месяц' : 'на ' + x.months + ' мес.'} за ${money(x.price)}`))}.` : '',
+      note: day.length ? `Есть дневные абонементы, посещение до 16:00: ${listAnd(day.map(x => `${x.months === 12 ? 'на год' : x.months === 1 ? 'на месяц' : 'на ' + x.months + ' мес.'} за ${money(x.price)}`))}.` : '',
       btns: [{ label: 'Выбрать абонемент', act: 'buy', id: d.clubId, y: true }] });
   },
   single: (d) => card({ head: hallName(d.clubId), rows: singlesFor(d.clubId).map(x => ({ t: 'Разовое посещение', s: x.priceNote || '', v: money(x.price) })), btns: [{ label: 'Купить разовое посещение', act: 'single', id: d.clubId, y: true }] }),

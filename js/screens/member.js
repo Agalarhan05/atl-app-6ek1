@@ -40,7 +40,7 @@ function dateStrip(days, picked) {
 }
 const stripDays = (n, fn = () => false) => Array.from({ length: n }, (_, i) => {
   const date = iso(addDays(new Date(), i));
-  return { date, top: i === 0 ? 'сег' : i === 1 ? 'зав' : weekday(date, true), bot: fmtDate(date, { short: true }).split(NB)[1], off: fn(date) };
+  return { date, top: weekday(date, true), bot: fmtDate(date, { short: true }).split(NB)[1], off: fn(date) };
 });
 function wireStrip(el, onPick) {
   el.addEventListener('click', e => {
@@ -58,7 +58,6 @@ function bigCard(m) {
   const el = html`<div class="mcard mb-card cut is-${m.state}">
     <span class="mcard-top"><span>${m.club.short}</span><span>${tag}</span></span>
     <span class="mcard-num"><b class="t-num" data-odo></b><span>${plural(m.left, DAYS)}<br>${m.left % 10 === 1 && m.left % 100 !== 11 ? 'остался' : 'осталось'}</span></span>
-    <span class="meter on-y"><i style="transform:scaleX(${1 - m.pct})"></i></span>
     <span class="mcard-bot"><span>${m.title}</span><span>до ${dFull(m.end)}</span></span>
   </div>`;
   const o = $('[data-odo]', el);
@@ -86,7 +85,7 @@ function timeline(m) {
   const total = Math.max(1, daysBetween(m.start, m.end)), pos = d => clamp(daysBetween(m.start, d) / total, 0, 1);
   const t = clamp(pos(today()), 0, 1);
   const spans = freezeSpans(m);
-  const head = m.state === 'planned' ? `Начнётся ${dLong(m.start)}` : m.state === 'expired' ? `Закончился ${dLong(m.end)}` : daysBetween(m.start, today()) <= 0 ? 'Начался сегодня' : `Прошло ${dayN(daysBetween(m.start, today()))} из ${total}`;
+  const head = m.state === 'planned' ? `Начнётся ${dLong(m.start)}` : m.state === 'expired' ? `Закончился ${dLong(m.end)}` : daysBetween(m.start, today()) <= 0 ? 'Начался сегодня' : `Прошло ${dayN(daysBetween(m.start, today()))}`;
   const el = html`<section class="sec mb-tl rise">
     <div class="sec-h"><h2>Срок</h2><span class="t-sub">${head}</span></div>
     <div class="tl">
@@ -108,7 +107,7 @@ function timeline(m) {
 }
 
 function stock(m) {
-  const fT = m.freezeTotal || 0, gT = m.guestTotal || 0, cT = m.months >= 3 ? m.months : 0;
+  const fT = m.freezeTotal || 0, gT = m.guestTotal || 0, cT = m.cocktailsTotal ?? (m.months >= 3 ? m.months : 0);
   const line = (act, t, left, tot, sub) => html`<button class="row mb-st" data-act="${act}">
     <span class="row-main"><span class="mb-st-h"><span class="row-t">${t}</span><span class="mb-st-v t-num"><b>${left}</b> из ${tot}</span></span>
       <span class="meter"><i data-sx="${tot ? left / tot : 0}"></i></span>${sub ? html`<span class="row-s wrap-ok">${sub}</span>` : ''}</span>
@@ -118,7 +117,7 @@ function stock(m) {
   else rows.push(html`<button class="row" data-act="freeze"><span class="row-main"><span class="row-t">Заморозка</span><span class="row-s wrap-ok">В абонементе на ${nPlural(m.months, ['месяц', 'месяца', 'месяцев'])} заморозки нет</span></span><span class="row-end">${icon('chev')}</span></button>`);
   if (gT) rows.push(line('guest', 'Гостевые визиты', m.guestLeft, gT, ''));
   if (cT) rows.push(line('cocktails', 'Бонусные коктейли', m.cocktailsLeft, cT, ''));
-  const el = html`<section class="sec rise"><div class="sec-h"><h2>Запасы</h2></div><div class="rows mb-rows">${rows}</div></section>`;
+  const el = html`<section class="sec rise"><div class="sec-h"><h2>Осталось</h2></div><div class="rows mb-rows">${rows}</div></section>`;
   const fill = () => $$('[data-sx]', el).forEach(i => { i.style.transform = `scaleX(${i.dataset.sx})`; });
   if (drawn) { $$('[data-sx]', el).forEach(i => { i.style.transition = 'none'; }); fill(); }
   else setTimeout(fill, 260);
@@ -136,16 +135,20 @@ function actionRows(m) {
   </div></section>`;
 }
 
+/* короткое имя пункта: без пояснений после двоеточия, тире и скобки */
+const shortName = t => t.split(/: | — | \(/)[0];
 function included(m) {
   const sd = m.hall?.kind === 'women' || m.hall?.kind === 'men' ? m.hall.kind : side();
-  const list = (DATA.INCLUDED.byClub[m.clubId]?.inMembership || []).filter(x => x.side === 'both' || x.side === sd).map(x => x.name);
-  const b = DATA.INCLUDED.bonuses || {};
-  const bon = [b.freeze, b.guestVisits, b.cocktails].filter(Boolean);
-  if (!list.length && !bon.length) return '';
-  return html`<section class="sec rise"><div class="sec-h"><h2>Что входит</h2></div>
-    <ul class="mb-inc">${list.map(t => html`<li>${icon('check')}<span>${t}</span></li>`)}</ul>
-    ${bon.length ? html`<ul class="mb-inc is-bon">${bon.map(t => html`<li>${icon('gift')}<span>${t}</span></li>`)}</ul>` : ''}
+  const list = (DATA.INCLUDED.byClub[m.clubId]?.inMembership || []).filter(x => (x.side === 'both' || x.side === sd) && !(sd === 'men' && /только для женщин/i.test(x.name))).map(x => shortName(x.name));
+  if (!list.length) return '';
+  const SHOW = 8, rest = list.length - SHOW;
+  const li = t => html`<li>${icon('check')}<span>${t}</span></li>`;
+  const el = html`<section class="sec rise"><div class="sec-h"><h2>Что входит</h2></div>
+    <ul class="mb-inc">${list.slice(0, SHOW).map(li)}</ul>
+    ${rest > 0 ? html`<button class="more mb-inc-more" data-more>Ещё ${rest}</button>` : ''}
   </section>`;
+  $('[data-more]', el)?.addEventListener('click', e => { haptic('light'); $('.mb-inc', el).append(...list.slice(SHOW).map(li)); e.currentTarget.remove(); });
+  return el;
 }
 
 function history(m) {
@@ -205,7 +208,7 @@ function openCocktails() {
   const m = membership();
   const body = html`<div class="sheet-body pad mb-ck">
     <div class="mb-ck-n"><b class="t-num">${m?.cocktailsLeft ?? 0}</b><span>${plural(m?.cocktailsLeft ?? 0, ['коктейль', 'коктейля', 'коктейлей'])}<br>${(m?.cocktailsLeft ?? 0) % 10 === 1 && (m?.cocktailsLeft ?? 0) % 100 !== 11 ? 'остался' : 'осталось'}</span></div>
-    <p>Назовите номер телефона на баре клуба, и коктейль спишут с абонемента.</p>
+    <p>Коктейли по абонементу выдают в баре клуба. Сколько осталось, видно здесь.</p>
     <p class="mute">${DATA.INCLUDED.bonuses?.cocktails || ''}</p>
   </div>`;
   const foot = html`<button class="btn line">Понятно</button>`;
@@ -392,7 +395,7 @@ export function openGuest() {
   function list() {
     const gs = store.get().guests || [];
     if (!gs.length) return '';
-    const stat = g => g.status === 'used' ? html`<span class="tag line">был в клубе</span>` : g.status === 'cancelled' ? html`<span class="faint">отменён</span>` : g.date < today() ? html`<span class="faint">не пришёл</span>` : html`<button class="btn sm line gs-x" data-cancel="${g.id}">Отменить</button>`;
+    const stat = g => g.status === 'used' ? html`<span class="faint">был в клубе</span>` : g.status === 'cancelled' ? html`<span class="faint">отменён</span>` : g.date < today() ? html`<span class="faint">не пришёл</span>` : html`<button class="btn sm line gs-x" data-cancel="${g.id}">Отменить</button>`;
     return html`<section class="gs-list"><div class="sec-h wrap"><h2>Ваши гости</h2></div><div class="rows">${gs.map(g => html`<div class="row ${g.status === 'sent' && g.date >= today() ? 'tap' : ''}" data-open="${g.id}">
       <span class="row-main"><span class="row-t">${g.name}</span><span class="row-s">${cap(weekday(g.date, true))}, ${fmtDate(g.date, yearIf(g.date))} · ${club(g.clubId).short}${g.status === 'sent' && g.date >= today() ? ' · ждём' : ''}</span></span>
       <span class="row-end">${stat(g)}</span></div>`)}</div></section>`;

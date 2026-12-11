@@ -18,7 +18,7 @@ const q = env.params;
 if (q.has('sat')) document.documentElement.style.setProperty('--sat', q.get('sat') + 'px');
 if (q.has('sab')) document.documentElement.style.setProperty('--sab', q.get('sab') + 'px');
 // быстрые состояния для показа и снимков: ?demo=guest|fresh|regular|ending|frozen, ?side=women
-if (q.has('demo')) { if (!me()) signIn({ ...DEMO_USER, side: q.get('side') || 'men' }); demo(q.get('demo')); }
+if (q.has('demo')) { if (!me()) { const sd = q.get('side') === 'women' ? 'women' : 'men'; signIn({ ...DEMO_USER, side: sd, ...(sd === 'women' ? { name: 'Амина', phone: '+7 928 555-01-67' } : {}) }); } demo(q.get('demo')); }
 
 const applySide = () => document.body.classList.toggle('t-women', side() === 'women');
 

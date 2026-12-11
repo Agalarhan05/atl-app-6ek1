@@ -1,6 +1,6 @@
 // Общие блоки Atletica: лента загруженности дня, неделя мужских и женских дней, карта абонемента, ритм недели.
 import { html, raw, icon, $, $$, haptic, odometer, fmtDate, weekday, hm, nPlural, DAYS, toDate, iso, cap } from './ui.js';
-import { hallStatus, loadToday, loadWord, weekPlan, side, sideWord, membership, rhythm, today } from './model.js';
+import { hallStatus, loadToday, loadWord, weekPlan, side, sideWord, membership, rhythm, today, hallLabel } from './model.js';
 
 const hh = h => `${String(h % 24).padStart(2, '0')}:00`;
 const closeWord = d => (d.getHours() === 0 && d.getMinutes() === 0 ? 'до полуночи' : `до ${hm(d)}`);
@@ -57,7 +57,7 @@ export function weekStrip(clubId, { sd = side(), n = 7 } = {}) {
 export function memberCard({ compact = false } = {}) {
   const m = membership(); if (!m) return null;
   const el = html`<button class="mcard cut ${compact ? 'is-compact' : ''} is-${m.state}" data-act="membership">
-    <span class="mcard-top"><span>${m.club.short}</span><span>${m.state === 'frozen' ? 'Заморожен' : m.state === 'soon' ? 'Скоро закончится' : m.hall?.kind && !m.club.sharedHall ? cap(sideWord(m.hall.kind, 'adj')) + ' зал' : 'Абонемент'}</span></span>
+    <span class="mcard-top"><span>${m.club.short}</span><span>${m.state === 'frozen' ? 'Заморожен' : m.state === 'soon' ? 'Скоро закончится' : hallLabel(m.clubId)}</span></span>
     <span class="mcard-num"><b class="t-num" data-odo></b><span>${nPlural(m.left, DAYS).replace(/^\d+\s/, '')}<br>${m.left % 10 === 1 && m.left % 100 !== 11 ? 'остался' : 'осталось'}</span></span>
     <span class="meter on-y"><i style="transform:scaleX(${1 - m.pct})"></i></span>
     <span class="mcard-bot"><span>${m.title}</span><span>до ${fmtDate(m.end, { year: true })}</span></span>

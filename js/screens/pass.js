@@ -25,10 +25,10 @@ export function openPass(fromEl) {
     <div class="pass-timer"><i></i></div>
     <div class="pass-notes">
       <div><span class="pass-who">${me()?.name ? me().name + ' · ' : ''}${m ? 'абонемент' : 'разовое посещение'}</span><b>${m ? `до ${fmtDate(m.end, { year: true })}` : 'сегодня'}</b></div>
-      <div class="pass-off">${icon('offline')}<span>Работает без сети. Код меняется каждые 30 секунд</span></div>
+      <div class="pass-off">${icon('offline')}<span>Работает без сети. Код меняется каждые 30 секунд</span></div>
     </div>
     ${st.shared && !st.mineToday ? html`<div class="pass-warn">Сегодня в клубе ${sideWord(side() === 'men' ? 'women' : 'men', 'day').toLowerCase()}. Ваш следующий день — ${st.openAt ? fmtDate(st.openAt) : ''}</div>` : ''}
-    <div class="pass-demo">Демо: нажмите на код, чтобы сыграть проход через турникет</div>
+    <div class="pass-demo">Показ: нажмите на код и увидите проход через турникет</div>
   </div>`;
   const ok = html`<div class="pass-ok" hidden><div class="pass-ok-in">${icon('check')}<h2>Проход открыт</h2><p data-ok></p></div></div>`;
   let timer, lock;

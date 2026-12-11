@@ -1,7 +1,7 @@
 // «Профиль»: кто я, абонемент, записи, оплата, клуб, настройки; платежи и чеки; режим показа для презентации.
 import { html, raw, icon, bind, defineScreen, nav, page, $, $$, rise, openSheet, confirmSheet, toast, segmented,
   haptic, countUp, money, nPlural, plural, fmtDate, hm, relDay, cap, uid, env } from '../ui.js';
-import { DATA, store, me, side, club, myClub, membership, priceFrom, rhythm, upcoming, signOut, demo } from '../model.js';
+import { DATA, store, me, side, club, myClub, membership, priceFrom, rhythm, upcoming, signOut, demo, today } from '../model.js';
 import { memberCard, statusWords } from '../widgets.js';
 import { openBuy, openReceipt } from './buy.js';
 import { openGuest } from './member.js';
@@ -25,7 +25,7 @@ const cardWord = c => `${c.brand} •• ${c.last4}`;
 export function methodWord(m) {
   if (!m || m === 'sbp') return 'СБП';
   const c = store.get().cards.find(x => x.id === m);
-  return c ? cardWord(c) : 'Карта';
+  return c ? cardWord(c) : 'Банковская карта';
 }
 const sortedUp = () => [...upcoming()].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 const weeksWord = n => nPlural(n, ['неделя', 'недели', 'недель']);
@@ -65,7 +65,7 @@ function plan() {
   if (card) return html`<div class="wrap me-card rise">${card}</div>`;
   const pf = priceFrom(myClub().id);
   return html`<section class="wrap me-offer rise">
-    <div class="me-offer-k">Абонемента пока нет</div>
+    <div class="me-offer-k">${store.get().flags.single?.date === today() ? raw('Разовое посещение на сегодня оплачено.<br>Абонемента пока нет') : 'Абонемента пока нет'}</div>
     ${pf ? html`<div class="me-offer-p"><b class="t-num">от ${money(pf.perMonth)}</b> в месяц</div><div class="t-sub">при абонементе на год в клубе ${myClub().short}</div>` : ''}
     <button class="btn y" data-act="buy">Выбрать абонемент</button>
   </section>`;
@@ -98,10 +98,10 @@ function lists() {
     <div class="me-h rise">Приложение</div>
     <div class="rows rise">
       ${row({ act: 'settings', ic: 'bell', t: 'Напоминания и вибрация', s: settingsLine() })}
+      ${row({ act: 'show', ic: 'play', t: 'Режим показа', s: 'Состояния приложения для демонстрации' })}
     </div>
     <div class="me-quiet rise">
-      <button data-act="show">Режим показа</button>
-      <button data-act="logout">Выйти</button>
+      <button data-act="logout">Выйти из профиля</button>
     </div>
   </div>`;
 }
@@ -255,7 +255,7 @@ function showSheet() {
   const s = openSheet({ title: 'Перемотать время', sub: 'Прототип работает на демо-данных. Здесь можно показать приложение в разные моменты жизни клиента', body, tall: false });
   $('[data-seg]', body).replaceWith(segmented([{ id: 'men', label: 'Мужская сторона' }, { id: 'women', label: 'Женская сторона' }], side(), sd => {
     const p = presetNow();
-    store.set(st => { st.user.side = sd; });
+    store.set(st => { st.user.side = sd; if (st.user.name === 'Тимур' && sd === 'women') st.user.name = 'Амина'; else if (st.user.name === 'Амина' && sd === 'men') st.user.name = 'Тимур'; });   // демо-имя по стороне, своё имя не трогаем
     demo(p); store.set(st => { st.flags.preset = p; });
     toast(sd === 'women' ? 'Показываем женскую сторону' : 'Показываем мужскую сторону');
   }));
@@ -309,7 +309,7 @@ defineScreen('payments', {
 /* ───────── экран: напоминания и вибрация ───────── */
 const SETTINGS = [
   { k: 'remind', group: 'remind', t: 'Напоминать о продлении за 14 дней', s: 'Пришлём уведомление, когда до конца абонемента останется две недели' },
-  { k: 'push', group: 'remind', t: 'Напоминать о записях за два часа', s: 'О групповых занятиях и тренировках с тренером' },
+  { k: 'push', group: 'remind', t: 'Напоминать о записях за два часа', s: 'О групповых занятиях и тренировках с тренером' },
   { k: 'crowd', group: 'remind', t: 'Подсказывать, когда в зале свободно', s: 'По обычной загруженности вашего зала' },
   { k: 'haptics', group: 'phone', t: 'Вибрация', s: 'Лёгкий отклик на нажатия и выбор' },
 ];
@@ -322,7 +322,7 @@ defineScreen('settings', {
     const body = html`<div class="ms">
       <div class="me-h rise">Напоминания</div>
       <div class="rows rise">${SETTINGS.filter(x => x.group === 'remind').map(sw)}</div>
-      <p class="me-foot-note wrap rise">В прототипе уведомления не приходят. Они заработают в приложении из App Store и Google Play</p>
+      <p class="me-foot-note wrap rise">В прототипе уведомления не приходят. Они заработают в приложении из App Store и Google Play</p>
       <div class="me-h rise">Телефон</div>
       <div class="rows rise">${SETTINGS.filter(x => x.group === 'phone').map(sw)}</div>
     </div>`;

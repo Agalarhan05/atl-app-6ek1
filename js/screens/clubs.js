@@ -112,7 +112,8 @@ function solidBar(el, title, edge) {
 }
 
 function gallery(c) {
-  const ph = clubPhotos(c.id);
+  // первым идёт кадр, с которым человек пришёл (он уже загружен, из него вырастает экран)
+  const hero0 = clubHero(c.id), ph = [...clubPhotos(c.id)].sort((x, y) => (y.src === hero0) - (x.src === hero0));
   if (!ph.length) return html`<div class="clb-gal">${photo(clubHero(c.id), { cls: 'clb-slide', shade: true })}</div>`;
   const el = html`<div class="clb-gal">
     <div class="clb-strip">${ph.map((p, i) => html`<button class="clb-slide ${p.lowRes ? 'is-low' : ''}" data-i="${i}" aria-label="${p.zoneLabel || p.alt || 'Фото'}">${photo(p.src, { alt: p.alt || '' })}</button>`)}</div>

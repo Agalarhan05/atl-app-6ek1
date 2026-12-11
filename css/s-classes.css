@@ -18,11 +18,11 @@
 .tr-dw{font-size:11px;font-weight:600;color:var(--faint);line-height:1}
 .tr-dn{font-size:20px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
 .tr-dots{display:flex;gap:2px;height:3px;margin-top:4px}
-.tr-dots i{width:3px;height:3px;background:var(--mute)}
+.tr-dots i{width:14px;height:3px;background:var(--mute)}
 .tr-dots i.is-mine{background:var(--y)}
 .tr-d.is-today::before{content:"";position:absolute;left:14px;right:14px;top:0;height:2px;background:var(--y)}
 .tr-d.is-empty .tr-dn{color:var(--faint)}
-.tr-d.is-on{background:var(--y);color:var(--on-y)}
+.tr-d.is-on{background:var(--bone);color:var(--on-bone)}
 .tr-d.is-on::before{display:none}
 .tr-d.is-on .tr-dw,.tr-d.is-on .tr-dn{color:var(--on-y)}
 .tr-d.is-on .tr-dots i{background:rgba(15,14,12,.45)}

@@ -95,7 +95,7 @@
   box-shadow:inset 0 0 0 1px var(--line2);transition:background-color var(--t-fast),color var(--t-fast),transform var(--t-tap)}
 .pt-t.is-pressed{transform:scale(.95)}
 .pt-t.is-taken{color:var(--faint);box-shadow:none;background:var(--s2);text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:var(--faint);pointer-events:none;opacity:.7}
-.pt-t.is-on{background:var(--y);color:var(--on-y);box-shadow:none}
+.pt-t.is-on{background:var(--bone);color:var(--on-bone);box-shadow:none}
 .pt-note{display:flex;align-items:flex-start;gap:8px;margin:22px var(--pad) 0;font-size:13px;font-weight:600;color:var(--mute);line-height:1.4}
 .pt-note svg{flex:none;width:18px;height:18px;margin-top:-1px}
 .pt-empty{padding-top:28px}
@@ -114,3 +114,11 @@
 .trp-exp b,.pt-ok-when b{font-variant-numeric:proportional-nums}
 .pt-note-f{margin:0 0 12px}
 .pt-ok-btns .btn{font-size:15px;padding:0 12px;white-space:nowrap}
+
+/* имя поверх принта на футболке: плотная тень снизу */
+.tl-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(0deg,rgba(15,14,12,.94) 0%,rgba(15,14,12,.72) 38%,rgba(15,14,12,0) 100%);pointer-events:none}
+.tl-hero-txt{z-index:1}
+.trp-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(0deg,rgba(15,14,12,.96) 0%,rgba(15,14,12,.7) 40%,rgba(15,14,12,0) 100%);pointer-events:none}
+.trp-hero-txt{z-index:1}
+.tl-chips{gap:6px}
+.tl-chips .chip{padding:0 12px}

@@ -61,7 +61,7 @@ function ribbon() {
     const open = list.filter(c => !(i === 0 && phase(c) === 'past'));
     return html`<button class="tr-d ${d === ui.date ? 'is-on' : ''} ${open.length ? '' : 'is-empty'} ${i === 0 ? 'is-today' : ''}" data-act="day" data-d="${d}" role="tab" aria-label="${dayTitle(d)}">
       <span class="tr-dw">${weekday(d, true)}</span><span class="tr-dn t-num">${toDate(d).getDate()}</span>
-      <span class="tr-dots">${list.slice(0, 6).map(c => raw(`<i class="${mine.has(c.key) ? 'is-mine' : ''}"></i>`))}</span></button>`;
+      <span class="tr-dots">${list.some(c => mine.has(c.key)) ? raw('<i class="is-mine"></i>') : ''}</span></button>`;
   })}</div>`;
 }
 

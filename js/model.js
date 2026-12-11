@@ -16,7 +16,7 @@ const DEFAULTS = {
   guests: [],            // [{id, name, date, clubId, code, status:'sent'|'used'|'cancelled'}]
   payments: [],          // [{id, t, title, sub, amount, method, receipt}]
   payMethod: 'sbp',
-  cards: [{ id: 'c1', brand: 'Мир', last4: '4421' }],
+  cards: [],
   settings: { push: true, haptics: true, face: false, remind: true, crowd: true },
   secret: Math.random().toString(36).slice(2, 10),
   flags: {},             // мелочи интерфейса: что уже показывали
@@ -45,7 +45,9 @@ export const myClub = () => club(S().membership?.clubId || S().clubId);
 export const hallOf = (clubId, sd = side()) => { const c = club(clubId); return c.halls.find(h => h.kind === sd) || c.halls[0]; };
 /** чей день в зале: 'men' | 'women' | 'both' (на Бейбулатова залы раздельные — 'both') */
 export const dayOwner = (clubId, d = new Date()) => { const c = club(clubId); if (!c.sharedHall) return 'both'; const wd = wdOf(d); const h = c.halls.find(x => x.genderDays?.weekdays?.includes(wd)); return h ? h.kind : 'both'; };
-export const sideWord = (sd, form = 'adj') => ({ adj: { men: 'мужской', women: 'женский' }, day: { men: 'Мужской день', women: 'Женский день' }, hall: { men: 'Мужской зал', women: 'Женский зал' } }[form][sd]);
+export const sideWord = (sd, form = 'adj') => ({ adj: { men: 'мужской', women: 'женский' }, day: { men: 'Мужской день', women: 'Женский день' }, days: { men: 'Мужские дни', women: 'Женские дни' }, hall: { men: 'Мужской зал', women: 'Женский зал' } }[form][sd]);
+/** подпись зала на карте абонемента: «Мужской зал» для отдельного зала, «Мужские дни» для общего */
+export const hallLabel = (clubId, sd = side()) => sideWord(sd, club(clubId).sharedHall ? 'days' : 'hall');
 /** фото клуба только своей стороны (мужские и женские кадры не смешиваются) */
 export const clubPhotos = (clubId, sd = side()) => club(clubId).photos.filter(p => p.side === sd || p.side === 'neutral');
 export const clubHero = (clubId, sd = side()) => club(clubId).hero?.[sd] || clubPhotos(clubId, sd)[0]?.src;
@@ -114,7 +116,7 @@ const pay = (s, { title, sub, amount, method }) => { const p = { id: uid('p'), t
 export function buy({ tariffId, start = today(), method = S().payMethod }) {
   const t = tariff(tariffId); let payment;
   store.set(s => {
-    s.membership = { id: uid('m'), tariffId, clubId: t.clubId, hallId: t.hallId, title: t.title, months: t.months, price: t.price, start, end: iso(addMonths(start, t.months)), freezeLeft: t.freezeDays || 0, freezeTotal: t.freezeDays || 0, guestLeft: t.guestVisits || 0, guestTotal: t.guestVisits || 0, cocktailsLeft: t.cocktails || 0, frozen: null, log: [{ t: today(), what: 'Куплен' }] };
+    s.membership = { id: uid('m'), tariffId, clubId: t.clubId, hallId: t.hallId, title: t.title, months: t.months, price: t.price, start, end: iso(addMonths(start, t.months)), freezeLeft: t.freezeDays || 0, freezeTotal: t.freezeDays || 0, guestLeft: t.guestVisits || 0, guestTotal: t.guestVisits || 0, cocktailsLeft: t.cocktails || 0, cocktailsTotal: t.cocktails || 0, frozen: null, log: [{ t: today(), what: 'Куплен' }] };
     s.clubId = t.clubId; s.payMethod = method;
     payment = pay(s, { title: `Абонемент, ${t.title.toLowerCase()}`, sub: club(t.clubId).short, amount: t.price, method });
   });
@@ -125,7 +127,7 @@ export function renew({ tariffId, method = S().payMethod }) {
   const t = tariff(tariffId); let payment;
   store.set(s => {
     const m = s.membership, base = m && daysBetween(today(), m.end) > 0 ? m.end : today();
-    s.membership = { ...(m || {}), id: m?.id || uid('m'), tariffId, clubId: t.clubId, hallId: t.hallId, title: t.title, months: t.months, price: t.price, start: m && daysBetween(today(), m.end) > 0 ? m.start : today(), end: iso(addMonths(base, t.months)), freezeLeft: (m?.freezeLeft || 0) + (t.freezeDays || 0), freezeTotal: (m?.freezeLeft || 0) + (t.freezeDays || 0), guestLeft: (m?.guestLeft || 0) + (t.guestVisits || 0), guestTotal: (m?.guestLeft || 0) + (t.guestVisits || 0), cocktailsLeft: (m?.cocktailsLeft || 0) + (t.cocktails || 0), frozen: m?.frozen || null, log: [...(m?.log || []), { t: today(), what: 'Продлён' }] };
+    s.membership = { ...(m || {}), id: m?.id || uid('m'), tariffId, clubId: t.clubId, hallId: t.hallId, title: m && daysBetween(today(), m.end) > 0 ? 'Продлён' : t.title, months: t.months, price: t.price, start: m && daysBetween(today(), m.end) > 0 ? m.start : today(), end: iso(addMonths(base, t.months)), freezeLeft: (m?.freezeLeft || 0) + (t.freezeDays || 0), freezeTotal: (m?.freezeLeft || 0) + (t.freezeDays || 0), guestLeft: (m?.guestLeft || 0) + (t.guestVisits || 0), guestTotal: (m?.guestLeft || 0) + (t.guestVisits || 0), cocktailsLeft: (m?.cocktailsLeft || 0) + (t.cocktails || 0), cocktailsTotal: (m?.cocktailsLeft || 0) + (t.cocktails || 0), frozen: m?.frozen || null, log: [...(m?.log || []), { t: today(), what: 'Продлён' }] };
     s.payMethod = method;
     payment = pay(s, { title: `Продление, ${t.title.toLowerCase()}`, sub: club(t.clubId).short, amount: t.price, method });
   });
@@ -215,8 +217,8 @@ function demoVisits(daysBack, perWeek = 3) {
 export function demo(preset) {
   const user = S().user || DEMO_USER, sd = user.side, clubId = 'beybulatova';
   const t12 = tariffsFor(clubId, sd).find(t => t.months === 12 && !/дневн/i.test(t.title)) || tariffsFor(clubId, sd)[0];
-  const base = { ...structuredClone(DEFAULTS), user, secret: S().secret, settings: S().settings };
-  const mk = (start, extra = {}) => ({ id: uid('m'), tariffId: t12.id, clubId, hallId: t12.hallId, title: t12.title, months: 12, price: t12.price, start: iso(start), end: iso(addMonths(start, 12)), freezeLeft: t12.freezeDays, freezeTotal: t12.freezeDays, guestLeft: t12.guestVisits, guestTotal: t12.guestVisits, cocktailsLeft: t12.cocktails, frozen: null, log: [{ t: iso(start), what: 'Куплен' }], ...extra });
+  const base = { ...structuredClone(DEFAULTS), user, secret: S().secret, settings: S().settings, cards: preset === 'guest' ? [] : [{ id: 'c1', brand: 'Мир', last4: '4421' }] };
+  const mk = (start, extra = {}) => ({ id: uid('m'), tariffId: t12.id, clubId, hallId: t12.hallId, title: t12.title, months: 12, price: t12.price, start: iso(start), end: iso(addMonths(start, 12)), freezeLeft: t12.freezeDays, freezeTotal: t12.freezeDays, guestLeft: t12.guestVisits, guestTotal: t12.guestVisits, cocktailsLeft: t12.cocktails, cocktailsTotal: t12.cocktails, frozen: null, log: [{ t: iso(start), what: 'Куплен' }], ...extra });
   const payOf = start => [{ id: uid('p'), t: new Date(toDate(iso(start))).toISOString(), title: `Абонемент, ${t12.title.toLowerCase()}`, sub: club(clubId).short, amount: t12.price, method: 'sbp', receipt: '482115' }];
   if (preset === 'guest') return store.reset(base);
   if (preset === 'fresh') return store.reset({ ...base, membership: mk(new Date()), payments: payOf(new Date()) });

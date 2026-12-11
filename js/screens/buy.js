@@ -1,10 +1,11 @@
 // Покупка и продление абонемента целиком в приложении: клуб → срок → «потяните, чтобы оплатить» → готовый абонемент и чек.
 import { html, raw, icon, bind, $, $$, defineScreen, nav, backHooks, page, openSheet, haptic, odometer, money, num, fmtDate, addDays, iso, toDate, nPlural, DAYS, segmented, toast, wait, cap, weekday, hm, plural } from '../ui.js';
-import { DATA, store, side, sideWord, club, myClub, hallOf, tariffsFor, singlesFor, tariff, membership, buy, renew, buySingle, addMonths, today, wdOf, me } from '../model.js';
+import { DATA, store, side, sideWord, hallLabel, club, myClub, hallOf, tariffsFor, singlesFor, tariff, membership, buy, renew, buySingle, addMonths, today, wdOf, me } from '../model.js';
 import { openPass } from './pass.js';
 
 const MON = ['месяц', 'месяца', 'месяцев'];
-const methodName = id => (id === 'sbp' ? 'СБП' : (c => (c ? `${c.brand} •• ${c.last4}` : 'СБП'))(store.get().cards.find(x => x.id === id)));
+const methodName = id => (id === 'sbp' ? 'СБП' : id === 'card' ? 'Банковская карта' : (c => (c ? `${c.brand} •• ${c.last4}` : 'СБП'))(store.get().cards.find(x => x.id === id)));
+const lowerList = a => a.map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(', ');
 const isDay = t => /дневн/i.test(t.title);
 
 export function openBuy(params = {}, fromEl) { return nav.push('buy', params, { from: fromEl }); }
@@ -15,7 +16,7 @@ defineScreen('buy', {
     const st = { clubId: renewing ? m.clubId : params.clubId || (m ? m.clubId : store.get().clubId), months: params.months || 12, single: !!params.single && !renewing, day: false, start: today() };
     const clubs = DATA.CLUBS;
     const body = html`<div class="buy">
-      ${renewing ? html`<p class="page-sub buy-renew">Новый срок начнётся сразу после текущего, ${fmtDate(addDays(m.end, 0), { year: true })}. Дни, которые остались, не сгорают.</p>`
+      ${renewing ? html`<p class="page-sub buy-renew">Новый срок начнётся на следующий день после текущего, ${fmtDate(addDays(m.end, 1), { year: true })}. Дни, которые остались, не сгорают.</p>`
         : html`<div class="wrap buy-club">${segmented(clubs.map(c => ({ id: c.id, label: c.short })), st.clubId, id => { st.clubId = id; update(true); })}</div>`}
       <div class="wrap buy-hall" data-hall></div>
       <div class="wrap"><div class="buy-terms" data-terms></div></div>
@@ -33,35 +34,37 @@ defineScreen('buy', {
       const ts = tariffsFor(st.clubId).filter(t => t.months === st.months);
       return ts.find(t => isDay(t) === st.day) || ts[0] || tariffsFor(st.clubId)[0];
     };
-    const period = t => { const from = renewing ? m.end : st.start; return { from, to: iso(addMonths(from, t.months)) }; };
+    const period = t => (renewing ? { from: iso(addDays(m.end, 1)), to: iso(addMonths(m.end, t.months)) } : { from: st.start, to: iso(addMonths(st.start, t.months)) });
     function update(clubChanged) {
       const c = club(st.clubId), hall = hallOf(st.clubId), all = tariffsFor(st.clubId), terms = [...new Set(all.map(t => t.months))];
       if (!terms.includes(st.months)) st.months = terms[0];
       if (st.day && !all.some(t => t.months === st.months && isDay(t))) st.day = false;
       const t = pick();
-      $('[data-hall]', body).textContent = c.sharedHall
-        ? `${sideWord(side(), 'day').replace('день', 'дни')}: ${hall.genderDays.weekdays.map(w => ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'][w - 1]).join(', ')}. ${c.address}`
-        : `${sideWord(side(), 'hall')}, ${hall.floor} этаж, каждый день. ${c.address}`;
+      const addr = c.address.replace(/^(ул\.|проспект|пр\.) /, '$1\u00A0');
+      $('[data-hall]', body).replaceChildren(html`<span>${c.sharedHall
+        ? `${sideWord(side(), 'days')}: ${hall.genderDays.weekdays.map(w => ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'][w - 1]).join(', ')}`
+        : `${sideWord(side(), 'hall')}, ${hall.floor}\u00A0этаж, каждый день`}</span><span>${addr}</span>`);
       // сроки
       const box = $('[data-terms]', body);
       if (clubChanged || !box.firstChild) box.replaceChildren(...terms.map(n => html`<button class="buy-term" data-m="${n}"><b class="t-num">${n}</b><span>${plural(n, MON)}</span></button>`));
       $$('.buy-term', box).forEach(b => b.classList.toggle('is-on', !st.single && +b.dataset.m === st.months));
+      box.classList.toggle('is-dim', !!st.single);
       // цена
       $('[data-what]', body).textContent = st.single ? `Разовое посещение${t.priceNote ? ' ' + t.priceNote : ''}` : isDay(t) ? 'Дневной абонемент' : '';
       odometer($('[data-price]', body), num(t.price).replace(/ /g, ' '), { dur: 700 });
-      $('[data-pm]', body).textContent = st.single ? 'Один вход в любой день' : t.months > 1 ? `Выходит ${money(Math.round(t.price / t.months))} в месяц` : 'Без гостевых визитов и коктейлей';
+      $('[data-pm]', body).textContent = st.single ? 'Один вход сегодня, до закрытия клуба' : t.months > 1 ? `Выходит ${money(Math.round(t.price / t.months))} в месяц` : 'Без гостевых визитов и коктейлей';
       $('[data-total]', foot).textContent = money(t.price);
       // дневной
       const hasDay = !st.single && all.some(x => x.months === st.months && isDay(x));
-      $('[data-daywrap]', body).replaceChildren(hasDay ? html`<button class="buy-day" data-day><span><b>Дневной</b><em>Посещение с 7:00 до 16:00</em></span><i class="switch ${st.day ? 'is-on' : ''}"></i></button>` : '');
+      $('[data-daywrap]', body).replaceChildren(hasDay ? html`<button class="buy-day" data-day><span><b>Дневной</b><em>Посещение до 16:00</em></span><i class="switch ${st.day ? 'is-on' : ''}"></i></button>` : '');
       // что получаете
       const p = st.single ? null : period(t);
-      const rows = st.single ? [['Когда', 'Сегодня', ''], ['В клубе', c.zones.slice(0, 4).join(', '), 'wrap']]
+      const rows = st.single ? [['Когда', 'Сегодня', ''], ['В клубе', lowerList(c.zones.slice(0, 5)), 'wrap']]
         : [[renewing ? 'Новый срок' : 'Срок', `${fmtDate(p.from, { short: true, year: true })} — ${fmtDate(p.to, { short: true, year: true })}`, renewing ? '' : 'start'],
           ['Заморозка', t.freezeDays ? nPlural(t.freezeDays, DAYS) : 'Не входит', ''],
           ['Гостевые визиты', t.guestVisits ? String(t.guestVisits) : 'Не входят', ''],
           ['Бонусные коктейли', t.cocktails ? String(t.cocktails) : 'Не входят', ''],
-          ['В клубе', c.zones.slice(0, 4).join(', '), 'wrap']];
+          ['В клубе', lowerList(c.zones.slice(0, 5)), 'wrap']];
       $('[data-rows]', body).replaceChildren(...rows.map(([k, v, kind]) => html`<${raw(kind === 'start' ? 'button' : 'div')} class="row buy-row" ${raw(kind === 'start' ? 'data-start' : '')}><span class="row-s buy-k">${k}</span><span class="buy-v ${kind === 'wrap' ? 'is-wrap' : ''}">${v}</span>${kind === 'start' ? icon('chev') : ''}</${raw(kind === 'start' ? 'button' : 'div')}>`));
       // разовое
       const sg = singlesFor(st.clubId);
@@ -102,13 +105,14 @@ function pickStart(st, done) {
 
 /* ───────── оплата ───────── */
 function paySheet({ amount, what, sub, onPaid }) {
-  let method = store.get().payMethod;
   const cards = store.get().cards;
+  let method = store.get().payMethod;
+  if (method !== 'sbp' && !cards.some(c => c.id === method)) method = 'sbp';
   const body = html`<div class="pay">
     <div class="pay-sum"><b class="t-num">${num(amount)}</b><span>₽</span></div>
     <div class="pay-what">${what}<br><span>${sub}</span></div>
     <div class="rows pay-methods">
-      ${[{ id: 'sbp', t: 'СБП', s: 'Подтверждение в приложении вашего банка' }, ...cards.map(c => ({ id: c.id, t: `${c.brand} •• ${c.last4}`, s: 'Сохранённая карта' }))].map(x => html`<button class="row pay-m ${x.id === method ? 'is-on' : ''}" data-m="${x.id}"><span class="row-main"><span class="row-t">${x.t}</span><span class="row-s">${x.s}</span></span><i class="pay-radio"></i></button>`)}
+      ${[{ id: 'sbp', t: 'СБП', s: 'Подтвердите в приложении банка' }, ...(cards.length ? cards.map(c => ({ id: c.id, t: `${c.brand} •• ${c.last4}`, s: 'Сохранённая карта' })) : [{ id: 'card', t: 'Банковская карта', s: 'Мир, Visa, Mastercard' }])].map(x => html`<button class="row pay-m ${x.id === method ? 'is-on' : ''}" data-m="${x.id}"><span class="row-main"><span class="row-t">${x.t}</span><span class="row-s">${x.s}</span></span><span class="pay-check">${icon('check')}</span></button>`)}
     </div>
     <div class="pay-demo">Демо-оплата. Деньги не списываются</div>
   </div>`;
@@ -146,17 +150,19 @@ function celebrate({ payment, single, renewing, before, origin }) {
     <div class="ok-scroll">
       <div class="ok-card cut">
         <div class="ok-in">
-          <span class="mcard-top"><span>${single ? club(store.get().flags.single.clubId).short : m.club.short}</span><span>${single ? 'Разовое посещение' : cap(sideWord(side(), 'adj')) + (m.club.sharedHall ? ' дни' : ' зал')}</span></span>
-          <span class="mcard-num"><b class="t-num" data-days></b><span>${single ? 'сегодня' : raw('дней<br>впереди')}</span></span>
+          <span class="mcard-top"><span>${single ? club(store.get().flags.single.clubId).short : m.club.short}</span><span>${single ? 'Разовое посещение' : hallLabel(m.clubId)}</span></span>
+          <span class="mcard-num"><b class="t-num" data-days></b><span>${single ? 'сегодня' : raw(plural(m.left, DAYS) + '<br>впереди')}</span></span>
           <span class="meter on-y"><i></i></span>
           <span class="mcard-bot"><span>${single ? 'Пропуск уже в приложении' : m.title}</span><span>${single ? '' : 'до ' + fmtDate(m.end, { year: true })}</span></span>
         </div>
       </div>
       <h1 class="ok-title">${title}</h1>
-      <p class="ok-sub">${single ? 'Откройте пропуск у турникета. Он действует сегодня до закрытия клуба.' : renewing ? `Новый срок уже прибавлен. ${me()?.name ? me().name + ', х' : 'Х'}орошей тренировки.` : 'Пропуск уже работает. Менеджеру звонить не нужно.'}</p>
+      <p class="ok-sub">${single ? 'Откройте пропуск у турникета. Он действует сегодня до закрытия клуба.' : renewing ? `Новый срок уже прибавлен. ${me()?.name ? me().name + ', х' : 'Х'}орошей тренировки.` : 'Пропуск уже работает, можно идти в зал.'}</p>
       <button class="ok-rc" data-rc><span class="ok-rc-top"><b>Чек № ${payment.receipt}</b><span>${fmtDate(payment.t)}, ${hm(payment.t)}</span></span>
         <span class="ok-rc-row"><span>${payment.title}</span><b class="t-num">${money(payment.amount)}</b></span>
-        <span class="ok-rc-row"><span>Способ оплаты</span><b>${methodName(payment.method)}</b></span></button>
+        <span class="ok-rc-row"><span>Способ оплаты</span><b>${methodName(payment.method)}</b></span>
+        <span class="ok-rc-demo">Демонстрационный чек: деньги не списаны</span></button>
+      ${single || !m ? '' : html`<div class="ok-inc">${[['Заморозка', m.freezeLeft ? nPlural(m.freezeLeft, DAYS) : ''], ['Гостевые визиты', m.guestLeft ? String(m.guestLeft) : ''], ['Бонусные коктейли', m.cocktailsLeft ? String(m.cocktailsLeft) : '']].filter(x => x[1]).map(([k, v]) => html`<div><span>${k}</span><b>${v}</b></div>`)}</div>`}
     </div>
     <div class="ok-foot"><button class="btn y" data-pass>${icon('qr')}Открыть пропуск</button><button class="btn ghost" data-done>Готово</button></div>
   </div>`;

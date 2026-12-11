@@ -26,12 +26,12 @@
 .me-h{padding:30px var(--pad) 10px;font-size:13px;font-weight:600;color:var(--mute)}
 .me-groups .me-h:first-child{padding-top:34px}
 .me-quiet{display:flex;flex-direction:column;align-items:flex-start;padding:22px var(--pad) 0}
-.me-quiet button{min-height:44px;font-size:15px;font-weight:700;color:var(--mute);transition:color var(--t-fast)}
+.me-quiet button{min-height:44px;font-size:14px;font-weight:600;color:var(--faint);transition:color var(--t-fast)}
 .me-quiet button.is-pressed{color:var(--fg)}
 
 /* листы выбора */
-.me-pick .row.is-cur .row-t{color:var(--y)}
-.me-mark svg{width:22px;height:22px;color:var(--y)}
+.me-pick .row:not(.is-cur) .row-t{color:var(--mute)}
+.me-mark svg{width:22px;height:22px;color:var(--fg)}
 .me-pick .row:not(.is-cur) .me-mark svg{color:var(--faint)}
 .me-st{display:flex;align-items:center;gap:7px}
 .me-st .dot{width:6px;height:6px}
