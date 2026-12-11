@@ -1,1 +1,110 @@
-/* s-classes */
+/* «Тренировки»: групповые, лист занятия, экран записи */
+
+.tr-head{padding-top:6px}
+.tr-head h1{line-height:36px}
+.tr-seg{margin-top:18px}
+.tr-body{padding-top:20px}
+.tr-body.is-trainers{padding-top:8px}
+
+/* клубы */
+.tr-clubs{margin-bottom:16px}
+
+/* лента дат */
+.tr-days{display:flex;gap:7px;overflow-x:auto;padding:0 var(--pad);scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 var(--pad)}
+.tr-days::-webkit-scrollbar{display:none}
+.tr-d{position:relative;flex:none;width:44px;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border-radius:var(--r);scroll-snap-align:start;transition:background-color var(--t-fast),color var(--t-fast),transform var(--t-tap) var(--e-out)}
+.tr-d.is-pressed{transform:scale(.94)}
+.tr-dw{font-size:11px;font-weight:600;color:var(--faint);line-height:1}
+.tr-dn{font-size:20px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.tr-dots{display:flex;gap:2px;height:3px;margin-top:4px}
+.tr-dots i{width:3px;height:3px;background:var(--mute)}
+.tr-dots i.is-mine{background:var(--y)}
+.tr-d.is-today::before{content:"";position:absolute;left:14px;right:14px;top:0;height:2px;background:var(--y)}
+.tr-d.is-empty .tr-dn{color:var(--faint)}
+.tr-d.is-on{background:var(--y);color:var(--on-y)}
+.tr-d.is-on::before{display:none}
+.tr-d.is-on .tr-dw,.tr-d.is-on .tr-dn{color:var(--on-y)}
+.tr-d.is-on .tr-dots i{background:rgba(15,14,12,.45)}
+.tr-d.is-on .tr-dots i.is-mine{background:var(--on-y)}
+
+/* день */
+.tr-day{padding-top:28px}
+.tr-dh{padding:0 var(--pad);margin-bottom:10px;height:28px;align-items:center}
+.tr-dh h2{line-height:28px;font-size:19px}
+.tr-dh h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tr-dh .t-cap{flex:none}
+
+/* строка занятия */
+.tr-row{gap:12px;height:72px;min-height:0}
+.tr-time{flex:none;min-width:60px;font-size:22px;line-height:1}
+.tr-row .row-main,.bkp .row-main{min-width:0}
+.tr-row .row-t,.tr-row .row-s,.bkp .row-t,.bkp .row-s{display:block}
+.tr-end{flex:none;max-width:92px;text-align:right;font-size:13px;line-height:1.25;font-weight:600;color:var(--mute)}
+.tr-end.is-few{color:var(--fg);font-weight:800}
+.tr-end.is-full{color:var(--faint)}
+.tr-now{display:flex;align-items:center;gap:6px;color:var(--fg)}
+.tr-wait{display:flex;flex-direction:column;max-width:none}
+.tr-wait b{font-weight:700;color:var(--fg)}
+.tr-tag{flex:none;gap:4px;padding:0 8px 0 6px}
+.tr-tag svg{width:14px;height:14px;stroke-width:2.4}
+.tr-row.is-full .tr-time,.tr-row.is-full .row-t{color:var(--mute)}
+.tr-row.is-past{opacity:.38}
+.tr-rows.is-done{margin-top:20px}
+
+/* пусто */
+.tr-empty{padding:6px var(--pad) 4px}
+.tr-empty h3{font-size:22px;line-height:26px;font-weight:800;letter-spacing:-.02em;max-width:18ch}
+.tr-empty p{color:var(--mute);margin-top:8px;max-width:32ch;line-height:21px}
+.tr-empty .btn{margin-top:18px;gap:8px}
+.tr-empty .btn svg{width:18px;height:18px}
+
+/* лист занятия */
+.cs{padding:0 var(--pad) 6px}
+.cs-when{display:flex;align-items:flex-end;gap:14px}
+.cs-time{font-size:56px;line-height:.84}
+.cs-day{display:flex;flex-direction:column;font-size:15px;font-weight:700;line-height:1.3;padding-bottom:1px;min-width:0}
+.cs-day span{font-size:13px;font-weight:600;color:var(--mute)}
+.cs-kv{margin-top:22px;border-top:1px solid var(--line)}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-bottom:1px solid var(--line)}
+.kv span{flex:none;font-size:14px;color:var(--mute);font-weight:600}
+.kv b{min-width:0;font-weight:700;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-seats{margin-top:22px}
+.cs-seats-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.cs-seats-t{font-size:15px;font-weight:700}
+.cs-seats-t{display:flex;align-items:baseline;gap:8px}
+.cs-seats-t b{font-size:32px;line-height:1}
+.cs-note{margin-top:18px;font-size:14px;line-height:1.45;color:var(--mute)}
+.cs-warn{margin-top:22px;padding:16px;background:var(--s2);border-radius:var(--r)}
+.cs-warn h4{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+.cs-warn p{margin-top:6px;font-size:14px;line-height:1.45;color:var(--mute)}
+.cs-go{transition:transform var(--t-tap) var(--e-out),background-color var(--t-base),color var(--t-base)}
+.cs-go.is-done{background:var(--bone);color:var(--on-bone);pointer-events:none}
+.cs-done{display:flex;align-items:center;gap:8px;animation:cs-in 420ms var(--e-out)}
+.cs-done svg{width:22px;height:22px;stroke-width:2.4}
+@keyframes cs-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* экран записи */
+.bkp-hero{position:relative;height:min(46vh,380px);min-height:300px}
+.bkp-ph{position:absolute;inset:0}
+.bkp-ph.is-pt img{object-position:50% 18%}
+.bkp-ht{position:absolute;left:var(--pad);right:var(--pad);bottom:20px}
+.bkp-ht .tag svg{width:14px;height:14px;stroke-width:2.4}
+.bkp-ht h1{margin-top:12px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bkp-when{display:flex;align-items:flex-end;gap:16px;padding-top:26px}
+.bkp-time{font-size:64px;line-height:.84}
+.bkp-wt{display:flex;flex-direction:column;min-width:0;padding-bottom:1px}
+.bkp-wt b{font-size:17px;font-weight:800;letter-spacing:-.01em;color:var(--y)}
+.bkp-wt b.mute{color:var(--mute)}
+.bkp-wt span{font-size:13px;line-height:1.35;font-weight:600;color:var(--mute);margin-top:2px}
+.bkp-wt span+span{margin-top:0}
+@media (max-width:370px){.bkp-time{font-size:56px}.cs-time{font-size:48px}}
+.bkp-wait{margin-top:20px;font-size:14px;line-height:1.45;color:var(--mute)}
+.bkp-rows{margin-top:28px}
+.bkp-rows .row-s{margin:0 0 3px}
+.bkp-lv{flex:none;width:44px;height:4px;background:var(--s3);position:relative;overflow:hidden}
+.bkp-lv i{position:absolute;inset:0;background:var(--fg);transform-origin:0 50%;transform:scaleX(var(--v))}
+.bkp-acts{margin-top:28px;border-top:1px solid var(--line)}
+.bkp-acts .row{min-height:56px}
+.bkp-note{margin-top:16px;font-size:13px;color:var(--faint)}
+.bkp{padding-bottom:calc(var(--sab) + 28px)}

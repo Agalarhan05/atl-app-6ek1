@@ -1,1 +1,74 @@
-/* s-me */
+/* «Профиль», платежи и чеки, напоминания, режим показа */
+
+/* кто я */
+.me-top{padding-top:18px;padding-bottom:4px}
+.me .row-main,.me-pick .row-main,.me-bk .row-main,.mp .row-main,.ms .row-main{display:flex;flex-direction:column}
+.me-phone{margin-top:10px;font-size:15px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+.me-name{display:flex;align-items:flex-start;gap:10px;max-width:100%;text-align:left;transition:opacity var(--t-tap)}
+.me-name.is-pressed{opacity:.6}
+.me-name-t{font-size:32px;line-height:1.06;font-weight:800;letter-spacing:-.03em;min-width:0;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.me-name svg{flex:none;width:20px;height:20px;margin-top:9px;color:var(--faint)}
+.me-line{display:flex;flex-wrap:wrap;margin-top:2px;font-size:14px;font-weight:600;color:var(--mute);line-height:1.5}
+.me-line span{white-space:nowrap}
+.me-line span+span::before{content:"·";margin:0 7px;color:var(--faint)}
+
+/* абонемент */
+.me-card{margin-top:24px}
+.me-offer{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.me-offer-k{font-size:13px;font-weight:600;color:var(--mute)}
+.me-offer-p{margin-top:10px;font-size:15px;font-weight:600;color:var(--mute)}
+.me-offer-p b{font-size:32px;line-height:1;color:var(--fg);margin-right:4px}
+.me-offer .t-sub{margin-top:6px}
+.me-offer .btn{margin-top:20px}
+
+/* группы строк */
+.me-h{padding:30px var(--pad) 10px;font-size:13px;font-weight:600;color:var(--mute)}
+.me-groups .me-h:first-child{padding-top:34px}
+.me-quiet{display:flex;flex-direction:column;align-items:flex-start;padding:22px var(--pad) 0}
+.me-quiet button{min-height:44px;font-size:15px;font-weight:700;color:var(--mute);transition:color var(--t-fast)}
+.me-quiet button.is-pressed{color:var(--fg)}
+
+/* листы выбора */
+.me-pick .row.is-cur .row-t{color:var(--y)}
+.me-mark svg{width:22px;height:22px;color:var(--y)}
+.me-pick .row:not(.is-cur) .me-mark svg{color:var(--faint)}
+.me-st{display:flex;align-items:center;gap:7px}
+.me-st .dot{width:6px;height:6px}
+.me-lock{display:flex;gap:10px;padding:0 var(--pad) 18px;font-size:14px;color:var(--mute);line-height:1.4}
+.me-lock svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--faint)}
+.me-bk .bk-time{font-size:22px;min-width:64px}
+.me-sheet-empty{padding:0 var(--pad) 8px;color:var(--mute);max-width:36ch}
+
+/* формы в листах */
+.me-form{display:flex;flex-direction:column;gap:18px;padding:2px var(--pad) 8px}
+.me-form .field-l{display:flex;justify-content:space-between}
+.me-brand{color:var(--fg);font-weight:700}
+.me-exp{max-width:140px}
+.input.is-bad{box-shadow:inset 0 0 0 1.5px var(--red)}
+.me-note{display:flex;gap:10px;font-size:13px;color:var(--mute);line-height:1.4}
+.me-note svg{flex:none;width:18px;height:18px;color:var(--faint)}
+
+/* режим показа */
+.me-show-side{padding-top:26px}
+.me-show-side .t-sub{margin-top:10px;max-width:40ch}
+.me-show-reset{padding-top:18px;padding-bottom:8px}
+.me-show-side .seg{background:var(--s2)}
+.me-reset{min-height:44px;font-size:15px;font-weight:700;color:var(--red);text-align:left;transition:opacity var(--t-tap)}
+.me-reset.is-pressed{opacity:.6}
+
+/* платежи и чеки */
+.mp-sum{padding-top:22px;padding-bottom:4px}
+.mp-n{font-size:44px;line-height:1.05;margin-top:6px;white-space:nowrap}
+.mp-sum .t-sub{margin-top:6px}
+.mp-r .row-t{font-size:15px}
+.mp-end{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.mp-end b{font-size:16px}
+.mp-end span{font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
+.me-foot-note{padding-top:14px;font-size:13px;color:var(--faint);line-height:1.4;max-width:40ch}
+
+/* напоминания */
+.me-sw{align-items:center}
+.me-sw .row-t{font-size:15px;line-height:1.3}
+.me-sw .row-s{margin-top:3px;line-height:1.35}
+.me-sw .switch{margin-left:6px}

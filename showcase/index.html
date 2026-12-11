@@ -3,9 +3,112 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atletica</title>
-<style>html,body{margin:0;height:100%;background:#0F0E0C;color:#F4F0EA;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Приложение Atletica</title>
+<style>
+@font-face{font-family:"Onest";font-style:normal;font-weight:300 900;font-display:swap;src:url(../fonts/onest-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Onest";font-style:normal;font-weight:300 900;font-display:swap;src:url(../fonts/onest-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+20BD,U+2122,U+2212,U+FEFF,U+FFFD}
+:root{--bg:#0F0E0C;--s1:#171512;--s2:#1F1C18;--line:#2A2621;--fg:#F4F0EA;--mute:#A49E91;--faint:#6E695F;--y:#FDDF40;--k:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:"Onest",sans-serif;font-weight:500;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.page{height:100%;display:grid;grid-template-columns:minmax(340px,440px) 1fr;gap:clamp(24px,4vw,72px);padding:clamp(28px,4.4vh,52px) clamp(28px,4vw,72px)}
+.side{display:flex;flex-direction:column;min-height:0}
+.logo{width:132px;height:22px;background:var(--y);-webkit-mask:url(../brand/wordmark.svg) left center/contain no-repeat;mask:url(../brand/wordmark.svg) left center/contain no-repeat}
+h1{margin-top:clamp(28px,7vh,84px);font-size:clamp(44px,4.6vw,68px);line-height:.94;font-weight:900;letter-spacing:-.045em;text-transform:uppercase}
+h1 span{display:block;color:var(--y)}
+.lead{margin-top:20px;max-width:34ch;color:var(--mute);font-size:17px}
+.states{margin-top:clamp(20px,4vh,40px)}
+.states-l,.qr-l{font-size:13px;font-weight:700;color:var(--faint)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg button{padding:10px 14px;background:var(--s1);border-radius:2px;font-size:14px;font-weight:700;color:var(--mute);transition:background-color .18s,color .18s,transform .11s}
+.seg button:hover{color:var(--fg)}
+.seg button:active{transform:scale(.97)}
+.seg button.is-on{background:var(--y);color:#0F0E0C}
+.qrs{margin-top:auto;display:flex;gap:28px;padding-top:24px}
+.qr{display:flex;gap:14px;align-items:flex-end}
+.qr svg{width:104px;height:104px;padding:8px;background:var(--fg);color:#0F0E0C;border-radius:2px;flex:none}
+.qr b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.qr span{display:block;margin-top:3px;font-size:12px;color:var(--mute);line-height:1.35;max-width:17ch}
+.note{margin-top:18px;font-size:12px;color:var(--faint);max-width:52ch}
+.phones{display:flex;align-items:center;justify-content:center;gap:clamp(24px,4vw,72px);min-width:0;min-height:0}
+.ph{flex:none;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ph-name{font-size:13px;font-weight:700;color:var(--faint)}
+.dev{position:relative;background:#050505;box-shadow:0 0 0 1.5px #3a362f,0 40px 80px rgba(0,0,0,.55)}
+.dev iframe{display:block;border:0;background:var(--bg);transform-origin:0 0}
+.dev.ios{padding:calc(11px*var(--k));border-radius:calc(58px*var(--k))}
+.dev.ios .scr{border-radius:calc(47px*var(--k))}
+.dev.ios::before{content:"";position:absolute;left:50%;top:calc(22px*var(--k));width:calc(108px*var(--k));height:calc(31px*var(--k));margin-left:calc(-54px*var(--k));border-radius:99px;background:#050505;z-index:2;pointer-events:none}
+.dev.ios::after{content:"";position:absolute;left:50%;bottom:calc(19px*var(--k));width:calc(134px*var(--k));height:calc(5px*var(--k));margin-left:calc(-67px*var(--k));border-radius:99px;background:rgba(244,240,234,.9);z-index:2;pointer-events:none}
+.dev.and{padding:calc(8px*var(--k));border-radius:calc(40px*var(--k))}
+.dev.and .scr{border-radius:calc(32px*var(--k))}
+.dev.and::before{content:"";position:absolute;left:50%;top:calc(20px*var(--k));width:calc(13px*var(--k));height:calc(13px*var(--k));margin-left:calc(-6.5px*var(--k));border-radius:50%;background:#050505;box-shadow:0 0 0 1.5px #1b1916;z-index:2;pointer-events:none}
+.scr{overflow:hidden;position:relative;background:var(--bg)}
+@media (max-width:1080px){body{overflow:auto}.page{grid-template-columns:1fr;height:auto}.phones{flex-wrap:wrap;padding:24px 0}.qrs{margin-top:32px}}
+</style>
 </head>
-<body><p>Atletica — скоро здесь</p></body>
+<body>
+<div class="page">
+  <div class="side">
+    <div class="logo" role="img" aria-label="Atletica"></div>
+    <h1>Клуб<span>в телефоне</span></h1>
+    <p class="lead">Оба телефона живые: нажимайте мышкой, как пальцем. Купите абонемент, откройте пропуск, заморозьте, позовите гостя.</p>
+    <div class="states">
+      <div class="states-l">Показать приложение глазами</div>
+      <div class="seg" id="seg">
+        <button data-demo="guest">нового гостя</button>
+        <button data-demo="regular" class="is-on">постоянного клиента</button>
+        <button data-demo="ending">того, у кого срок на исходе</button>
+        <button data-demo="frozen">того, кто на заморозке</button>
+      </div>
+    </div>
+    <div class="qrs">
+      <div class="qr"><div id="qr-ios"></div><div><b>iPhone</b><span>Наведите камеру, откройте в Safari и добавьте на экран «Домой»</span></div></div>
+      <div class="qr"><div id="qr-and"></div><div><b>Samsung</b><span>Наведите камеру и скачайте установочный файл</span></div></div>
+    </div>
+    <p class="note">Прототип на демонстрационных данных: клиент вымышленный, оплата не списывает деньги. Цены, клубы, тренеры и расписание взяты из действующих материалов Atletica.</p>
+  </div>
+  <div class="phones">
+    <div class="ph"><div class="dev ios"><div class="scr" id="scr-ios"><iframe id="f-ios" title="Atletica на iPhone" allow="clipboard-write; web-share"></iframe></div></div><div class="ph-name">iPhone · мужская сторона</div></div>
+    <div class="ph"><div class="dev and"><div class="scr" id="scr-and"><iframe id="f-and" title="Atletica на Samsung" allow="clipboard-write; web-share"></iframe></div></div><div class="ph-name">Samsung Galaxy · женская сторона</div></div>
+  </div>
+</div>
+<script src="../js/vendor/qrcode.js"></script>
+<script>
+(function () {
+  var DEV = { ios: { w: 390, h: 844, q: 'ns=ios&sat=54&sab=30' }, and: { w: 412, h: 915, q: 'ns=and&sat=40&sab=14&side=women' } };
+  var base = new URL('../', location.href).href;
+  function src(id, demo) { return base + '?web=1&' + DEV[id].q + (demo ? '&demo=' + demo : ''); }
+  function has(id) { try { return !!localStorage.getItem('atletica.app.' + id); } catch (e) { return false; } }
+  function fit() {
+    var wide = innerWidth > 1080, availH = wide ? innerHeight - 150 : 760, phones = document.querySelector('.phones');
+    var availW = wide ? phones.clientWidth - 80 : innerWidth - 64;
+    var k = Math.min(1, availH / 915, wide ? availW / (390 + 412 + 60) : availW / 412);
+    document.documentElement.style.setProperty('--k', k.toFixed(4));
+    Object.keys(DEV).forEach(function (id) {
+      var d = DEV[id], f = document.getElementById('f-' + id), s = document.getElementById('scr-' + id);
+      f.style.width = d.w + 'px'; f.style.height = d.h + 'px'; f.style.transform = 'scale(' + k + ')';
+      s.style.width = d.w * k + 'px'; s.style.height = d.h * k + 'px';
+    });
+  }
+  fit(); addEventListener('resize', fit);
+  // первое открытие — постоянный клиент; дальше состояние каждого телефона сохраняется, как в настоящем приложении
+  Object.keys(DEV).forEach(function (id) { document.getElementById('f-' + id).src = src(id, has(id) ? '' : 'regular'); });
+  if (has('ios')) document.querySelectorAll('#seg button').forEach(function (b) { b.classList.remove('is-on'); });
+  document.getElementById('seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#seg button').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+    Object.keys(DEV).forEach(function (id) { document.getElementById('f-' + id).src = src(id, b.dataset.demo); });
+  });
+  function qr(el, text) {
+    var q = qrcode(0, 'M'); q.addData(text); q.make();
+    var n = q.getModuleCount(), d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z';
+    document.getElementById(el).innerHTML = '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path fill="currentColor" d="' + d + '"/></svg>';
+  }
+  qr('qr-ios', base); qr('qr-and', base + 'get/');
+})();
+</script>
+</body>
 </html>

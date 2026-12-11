@@ -21,7 +21,9 @@ const DEFAULTS = {
   secret: Math.random().toString(36).slice(2, 10),
   flags: {},             // мелочи интерфейса: что уже показывали
 };
-export const store = createStore('atletica.app', DEFAULTS);
+// ?ns=ios|and — отдельное хранилище для каждого телефона на витрине (один адрес, два независимых приложения)
+const NS = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('ns')) || '';
+export const store = createStore('atletica.app' + (/^[a-z0-9]{1,8}$/.test(NS) ? '.' + NS : ''), DEFAULTS);
 const S = () => store.get();
 
 /* ───────── время и календарь ───────── */

@@ -73,6 +73,6 @@ export function weekRhythm() {
   const msg = r.total === 0 ? 'Первая тренировка откроет счёт' : left === 0 ? 'Норма недели выполнена' : `${left === 1 ? 'Ещё одна тренировка' : 'Ещё ' + left + ' тренировки'} до нормы недели`;
   return html`<button class="rh" data-act="stats">
     <span class="rh-days">${r.week.map(d => html`<span class="rh-d ${d.on ? 'is-on' : ''} ${d.today ? 'is-today' : ''} ${d.future ? 'is-future' : ''}"><i>${d.on ? icon('check') : ''}</i><em>${weekday(d.date, true)}</em></span>`)}</span>
-    <span class="rh-row"><span class="rh-msg">${msg}</span>${r.streak > 1 ? html`<span class="rh-streak">${icon('flame')}${nPlural(r.streak, ['неделя', 'недели', 'недель'])} подряд</span>` : ''}</span>
+    <span class="rh-row"><span class="rh-msg">${msg}</span>${icon('chev')}</span>
   </button>`;
 }

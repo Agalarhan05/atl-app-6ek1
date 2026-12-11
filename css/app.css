@@ -38,8 +38,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{position:fixed;inset:0;font-family:var(--font);font-weight:500;font-size:15px;line-height:1.4;color:var(--fg);
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
-  font-feature-settings:"tnum" 1,"ss01" 0}
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 input,textarea{-webkit-user-select:text;user-select:text}
 img,svg,video{display:block;max-width:100%}
 img{-webkit-user-drag:none;user-drag:none}
@@ -150,6 +149,7 @@ h1,h2,h3,h4{font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .row-ic svg{width:22px;height:22px}
 .row-ic.y{background:var(--y);color:var(--on-y)}
 .row-main{flex:1;min-width:0}
+.row-t,.row-s{display:block}
 .row-t{font-size:16px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-s{font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-s.wrap-ok,.row-t.wrap-ok{white-space:normal}

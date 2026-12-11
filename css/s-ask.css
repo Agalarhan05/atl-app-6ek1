@@ -1,1 +1,131 @@
-/* s-ask */
+/* «Спросите клуб»: разговор и карточки действий */
+
+.ask-sheet .sheet-head{align-items:center;padding-bottom:6px}
+.ask-clear{flex:none;width:36px;height:36px;margin:-4px 0 0;display:flex;align-items:center;justify-content:center;color:var(--mute);
+  transition:opacity var(--t-fast)}
+.ask-clear svg{width:21px;height:21px}
+.ask-clear.is-pressed{opacity:.5}
+.ask-sheet .sheet-head>div:first-child{flex:1}
+.ask-sheet .sheet-foot{border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(var(--sab) + 10px)}
+
+.ask{padding:0 0 28px}
+.ask-intro{padding:0 var(--pad);font-size:14px;line-height:1.4;color:var(--mute);max-width:36ch}
+
+/* пустое состояние: подсказки строками */
+.ask-empty{padding-top:26px}
+.ask-cap{padding:0 var(--pad);margin-bottom:8px;font-size:12px;font-weight:600;color:var(--faint)}
+.ask-sugs{border-top:1px solid var(--line)}
+.ask-sug{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px var(--pad);border-bottom:1px solid var(--line);
+  font-size:16px;font-weight:700;letter-spacing:-.01em;text-align:left;transition:background-color var(--t-base)}
+.ask-sug span{flex:1;min-width:0}
+.ask-sug svg{flex:none;width:18px;height:18px;color:var(--faint);transform:rotate(-45deg)}
+.ask-sug.is-pressed{background:var(--s1);transition-duration:0s}
+
+/* разговор */
+.ask-log{padding-top:18px}
+.ask-msg{padding:0 var(--pad)}
+.ask-msg+.ask-msg{margin-top:16px}
+.ask-club+.ask-me{margin-top:28px}
+.ask-me{display:flex;justify-content:flex-end}
+.ask-me p{max-width:82%;padding:10px 14px;background:var(--bone);color:var(--on-bone);border-radius:var(--r);font-size:15px;font-weight:600;
+  line-height:1.38;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.ask-text{font-size:16px;line-height:1.45;font-weight:500;color:var(--fg);max-width:38ch;-webkit-user-select:text;user-select:text}
+.ask-in{animation:askIn 520ms var(--e-out) both}
+.ask-club.ask-in .ac{animation:askIn 620ms var(--e-out) 90ms both}
+.ask-club.ask-in .ask-chips{animation:askIn 620ms var(--e-out) 200ms both}
+@keyframes askIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ask-swap{animation:askSwap 420ms var(--e-out) both}
+@keyframes askSwap{from{opacity:.2;transform:scale(.985)}to{opacity:1;transform:none}}
+
+.ask-chips{margin:16px calc(var(--pad) * -1) 0}
+.ask-chips .chip{min-height:38px;font-size:13.5px}
+
+/* «печатает»: три квадрата */
+.ask-typing{display:flex;gap:5px;padding:14px var(--pad) 4px}
+.ask-typing i{width:6px;height:6px;background:var(--mute);animation:askDot 1s var(--e-io) infinite}
+.ask-typing i:nth-child(2){animation-delay:.16s}
+.ask-typing i:nth-child(3){animation-delay:.32s}
+@keyframes askDot{0%,100%{opacity:.2}50%{opacity:1}}
+
+/* карточка действия */
+.ac{margin-top:14px;box-shadow:inset 0 0 0 1px var(--line2);border-radius:var(--r)}
+.ac-h{padding:13px 16px 0;font-size:12px;font-weight:600;color:var(--mute)}
+.ac-body{padding:12px 16px 4px}
+.ac-rows{margin-top:6px}
+.ac-h+.ac-rows{margin-top:4px}
+.ac-r{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 16px;text-align:left;border-top:1px solid var(--line);
+  transition:background-color var(--t-base)}
+.ac-rows .ac-r:first-child{border-top:0}
+.ac-body+.ac-rows .ac-r:first-child{border-top:1px solid var(--line)}
+button.ac-r.is-pressed{background:var(--s1);transition-duration:0s}
+.ac-m{flex:1;min-width:0;display:flex;flex-direction:column}
+.ac-rt{font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.ac-rs{font-size:13px;color:var(--mute);margin-top:2px;line-height:1.35}
+.ac-v{flex:none;max-width:52%;text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ac-chev{flex:none;width:18px;height:18px;color:var(--faint)}
+.ac-time{flex:none;min-width:54px;font-size:20px}
+.ac-ph{flex:none;width:44px;height:52px;background:var(--s2)}
+.ac-ph img{object-position:50% 18%}
+.ac-note{padding:12px 16px;border-top:1px solid var(--line);font-size:13px;line-height:1.4;color:var(--mute)}
+.ac-btns{display:grid;gap:4px;padding:12px}
+.ac-btns.two{grid-template-columns:1fr 1fr;gap:8px}
+.ac-b{min-height:48px;font-size:15px;padding:0 14px}
+.ac-b svg{width:20px;height:20px}
+.ac-b.ghost{min-height:40px}
+.ac-rows+.ac-btns,.ac-body+.ac-btns{border-top:1px solid var(--line)}
+.ac-note+.ac-btns{border-top:0;padding-top:0}
+
+/* в старых ответах главная кнопка успокаивается */
+.ask-msg.is-old .ac-b.y{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line2)}
+
+/* мини-кнопка записи в строке занятия */
+.ac-mini{flex:none;display:flex;align-items:center;gap:5px;height:36px;padding:0 12px;font-size:13px;font-weight:800;color:var(--fg);
+  box-shadow:inset 0 0 0 1px var(--line2);border-radius:var(--r);transition:transform var(--t-tap) var(--e-out),background-color var(--t-fast)}
+.ac-mini svg{width:16px;height:16px;stroke-width:2.2}
+.ac-mini.is-pressed{transform:scale(.95)}
+.ac-mini.is-on{background:var(--y);color:var(--on-y);box-shadow:none}
+.ask-msg.is-old .ac-mini.is-on{background:var(--s2);color:var(--fg)}
+
+/* сделано */
+.ac-done{display:flex;align-items:flex-start;gap:12px;padding:14px 16px 2px}
+.ac-done>svg{flex:none;width:24px;height:24px;color:var(--y);stroke-width:2.2;margin-top:-1px}
+.ac-dt{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.ac-ds{font-size:13px;color:var(--mute);margin-top:2px}
+.ac.is-done .ac-rows{margin-top:0;margin-left:36px}
+.ac.is-done .ac-r{min-height:46px}
+.ac.is-done .ac-r{padding-left:16px}
+.ac.is-quiet .ac-done{padding-bottom:14px}
+.ac.is-quiet .ac-done>svg{color:var(--mute)}
+.ac.is-done .ac-btns{padding-top:4px;border-top:0}
+.ac.is-done .ac-b.ghost{justify-content:flex-start;padding-left:40px;min-height:40px;width:auto;justify-self:start}
+
+/* остаток дней */
+.ac-big{display:flex;align-items:flex-end;gap:10px;margin:4px 0 14px}
+.ac-big>b{font-size:52px;line-height:.86;letter-spacing:-.045em}
+.ac-big>span{font-size:13px;font-weight:700;line-height:1.2;color:var(--mute);padding-bottom:2px}
+.ac-body .meter{margin-bottom:12px}
+
+/* лента и неделя внутри карточки */
+.ac-body .rb{padding-top:2px}
+.ac-body .rb-bars{height:72px}
+.ac.has-wk .ac-body{padding:10px 0 0}
+.ac.has-wk .wk{margin-top:0;border-bottom:0}
+
+.ac.is-list .ac-rows{display:grid;grid-template-columns:1fr 1fr}
+.ac.is-list .ac-r{min-height:48px;padding:9px 12px 9px 16px;border-top:1px solid var(--line)}
+.ac.is-list .ac-r:nth-child(2n){border-left:1px solid var(--line)}
+.ac.is-list .ac-r:nth-child(-n+2){border-top:0}
+.ac.is-list .ac-rt{font-size:14px}
+.ac.is-list .ac-rt{font-weight:600;line-height:1.25}
+.ac.is-addr .ac-r:first-child .ac-rt{font-size:16px}
+.ac.is-addr .ac-r .ac-rt{font-weight:600}
+.ac.is-addr .ac-r:first-child .ac-rt,.ac.is-addr .ac-r:last-child .ac-rt{font-weight:700}
+
+/* поле ввода */
+.ask-bar{display:flex;gap:8px}
+.ask-input{flex:1;min-width:0;height:52px;font-size:16px}
+.ask-send{flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--y);color:var(--on-y);
+  border-radius:var(--r);transition:transform var(--t-tap) var(--e-out),background-color var(--t-fast),color var(--t-fast)}
+.ask-send svg{width:22px;height:22px;stroke-width:2.2}
+.ask-send[disabled]{background:var(--s2);color:var(--faint)}
+.ask-send.is-pressed{transform:scale(.92)}

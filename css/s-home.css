@@ -70,7 +70,7 @@
 .home .rows{margin-top:26px}
 
 /* новости клуба */
-.nw-list{display:flex;gap:12px;overflow-x:auto;margin:0 calc(var(--pad) * -1);padding:0 var(--pad);scrollbar-width:none;scroll-snap-type:x mandatory}
+.nw-list{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;margin:0 calc(var(--pad) * -1);padding:0 var(--pad);scrollbar-width:none;scroll-snap-type:x mandatory}
 .nw-list::-webkit-scrollbar{display:none}
 .nw-i{flex:none;width:232px;text-align:left;scroll-snap-align:start;scroll-margin-left:var(--pad)}
 .nw-ph{aspect-ratio:4/3;margin-bottom:10px}
@@ -84,25 +84,8 @@
 .st-row .st-c{margin-left:auto;color:var(--mute);font-weight:600;font-size:13px}
 .st-row svg{width:18px;height:18px;color:var(--faint)}
 
-/* A */
-.hA-top{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:18px}
-.hA-top .ibtn{margin-right:-10px}
-
-/* B */
-.hB-top{display:flex;justify-content:space-between;align-items:center}
-.hB-club{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--mute);height:44px}
-.hB-club svg{width:16px;height:16px}
-.hB-poster{margin-top:26px;font-size:54px}
-.hB-poster span{display:block}
-.hB-rb{margin-top:34px}
-.hB-m{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;width:100%;padding:20px var(--pad) 0;margin-top:26px;text-align:left;border-top:1px solid var(--line)}
-.hB-m-n{font-size:44px;line-height:1}
-.hB-m-t{display:flex;flex-direction:column;font-size:13px;color:var(--mute);font-weight:600}
-.hB-m-t b{color:var(--fg);font-size:15px;font-weight:700}
-.hB-m .meter{grid-column:1/-1;margin-top:16px}
-
 /* C */
-.hC-hero{position:relative;height:min(52vh,460px);min-height:340px}
+.hC-hero{position:relative;height:min(46vh,410px);min-height:300px;overflow:hidden;color:#F4F0EA}
 .hC-ph{position:absolute;inset:0}
 .hC-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 10px) 10px 0 var(--pad)}
 .hC-logo{height:15px;width:auto}
@@ -112,3 +95,42 @@
 .hC-txt .t-poster span{display:block}
 .hC-rb{margin-top:22px}
 .hC-card{margin-top:26px}
+
+.hC-ph{will-change:transform}
+.hC-ph img{animation:heroIn 1800ms var(--e-out) both}
+@keyframes heroIn{from{transform:scale(1.08)}to{transform:none}}
+.hC-tail{margin-top:10px;font-size:15px;font-weight:700}
+.hC-hero .ibtn{color:#F4F0EA}
+.hm-gap:not(:empty){margin-top:22px}
+.hm-note{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 14px 14px 16px;background:var(--s1);border-left:2px solid var(--bone)}
+.hm-note.is-hot{border-left-color:var(--y)}
+.hm-note b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.hm-note span{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.3}
+.hm-note .btn{flex:none}
+.hm-ask{margin-top:14px}
+.askbar{display:flex;align-items:center;gap:10px;width:100%;height:52px;padding:0 14px;background:var(--s1);border-radius:var(--r);font-size:15px;font-weight:700;overflow:hidden;
+  transition:background-color var(--t-base)}
+.askbar.is-pressed{background:var(--s2);transition-duration:0s}
+.askbar svg{width:20px;height:20px;flex:none;color:var(--y)}
+.askbar-t{flex:none}
+.askbar-ex{flex:1;min-width:0;text-align:right;color:var(--faint);font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:opacity 240ms ease,transform 360ms var(--e-out)}
+.askbar-ex.is-out{opacity:0;transform:translateY(6px)}
+.hm-bk{margin:0 calc(var(--pad) * -1)}
+.home .rows.hm-bk{margin-top:0}
+.nw-blank{display:flex;align-items:flex-end;padding:14px;background:var(--s1)}
+.nw-blank b{font-size:26px;font-weight:900;letter-spacing:-.03em;text-transform:uppercase;line-height:1}
+.hm-offer{margin-top:24px}
+.hm-offer-l{font-size:14px;font-weight:700;color:var(--mute)}
+.hm-offer-n{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.hm-offer-n>b{font-size:64px;line-height:.9;letter-spacing:-.045em}
+.hm-offer-n>span{font-size:17px;font-weight:700;color:var(--mute)}
+.hm-offer-s{margin-top:10px;font-size:14px;line-height:1.4;color:var(--mute);max-width:36ch}
+.hm-offer .btn{margin-top:18px}
+.hm-single{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;margin-top:6px;font-size:15px;font-weight:700;border-bottom:1px solid var(--line)}
+.hm-single b{margin-left:auto}
+.hm-single svg{width:18px;height:18px;color:var(--faint)}
+.hm-inc li{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:600;line-height:1.3}
+.hm-inc li:first-child{border-top:1px solid var(--line)}
+.hm-inc svg{width:18px;height:18px;flex:none;color:var(--y);stroke-width:2.2;margin-top:1px}
+.rh-row svg{width:18px;height:18px;color:var(--faint);flex:none}
