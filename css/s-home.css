@@ -31,7 +31,7 @@
 .mcard{display:flex;flex-direction:column;width:100%;padding:18px 18px 16px;background:var(--y);color:var(--on-y);text-align:left;
   transition:transform var(--t-tap) var(--e-out)}
 .mcard.is-pressed{transform:scale(.985)}
-.mcard-top,.mcard-bot{display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:700}
+.mcard-top,.mcard-bot{display:flex;justify-content:space-between;gap:12px;width:100%;font-size:13px;font-weight:700}
 .mcard-top{padding-right:0}
 .mcard-num{display:flex;align-items:flex-end;gap:10px;margin:26px 0 14px}
 .mcard-num b{font-size:72px;line-height:.86;font-weight:800;letter-spacing:-.045em}

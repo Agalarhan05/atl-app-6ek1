@@ -1,5 +1,5 @@
 // Сгенерировано gen-sw.mjs — не править руками.
-const VERSION = "49ddab70ba97";
+const VERSION = "b894c85e7f28";
 const CACHE = 'atl-app-' + VERSION;
 const FILES = [
   "index.html",
